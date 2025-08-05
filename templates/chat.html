@@ -14,17 +14,59 @@
   </head>
 
   <body>
-    <div class="relative flex min-h-screen flex-col bg-neutral-50 overflow-x-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
-      <div class="flex h-full grow flex-col">
-        <!-- Header -->
-        <header class="flex items-center justify-between border-b border-[#ecedee] px-10 py-3">
-          <div class="flex items-center gap-4 text-[#141415]">
-            <div class="size-4">
+    <div class="relative flex min-h-screen bg-neutral-50 overflow-x-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
+
+      <!-- Sidebar -->
+      <div class="w-64 bg-[#2c2c2c] text-white flex flex-col h-screen fixed left-0 top-0 z-10">
+        <!-- Sidebar Header -->
+        <div class="p-4 border-b border-gray-600">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="size-6">
               <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H6V17.3333V30.6667H24V44H42V30.6667V17.3333H24V4Z" fill="currentColor"></path>
               </svg>
             </div>
             <h2 class="text-lg font-bold">Interview Assistant</h2>
+          </div>
+
+          <!-- New Chat Button -->
+          <a href="/new_chat" class="flex items-center gap-2 w-full bg-gray-700 hover:bg-gray-600 rounded-lg px-3 py-2 text-sm font-medium transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            New Chat
+          </a>
+        </div>
+
+        <!-- Chat History -->
+        <div class="flex-1 overflow-y-auto p-4">
+          <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Recent Chats</h3>
+          <div id="chat-sessions-list" class="space-y-2">
+            <!-- Chat sessions will be loaded here via JavaScript -->
+          </div>
+        </div>
+
+        <!-- User Info -->
+        <div class="p-4 border-t border-gray-600">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-sm font-bold">
+              {{ session['user']['name'][0] if session.get('user', {}).get('name') else 'U' }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium truncate">{{ session['user']['name'] if session.get('user', {}).get('name') else 'User' }}</p>
+              <p class="text-xs text-gray-400">Free plan</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-1 ml-64 flex flex-col h-screen">
+        <!-- Header -->
+        <header class="flex items-center justify-between border-b border-[#ecedee] px-6 py-3 bg-white">
+          <div class="flex items-center gap-4 text-[#141415]">
+            <h2 class="text-lg font-bold">Software Engineering Interview</h2>
           </div>
           <div class="flex items-center gap-6">
             <a class="text-sm font-medium text-[#141415]" href="/home">Back</a>
@@ -33,15 +75,14 @@
         </header>
 
         <!-- Chat Section -->
-        <div class="flex flex-1 justify-center py-5 px-10">
-          <div class="flex flex-col w-full max-w-[960px]">
-            <h2 class="text-[28px] font-bold text-center pb-3 pt-5 text-[#141415]">Software Engineering</h2>
-            <div class="flex-grow" id="chat-container">
-              <!-- Chat messages will be dynamically injected by JS -->
-            </div>
+        <div class="flex-1 flex flex-col overflow-hidden">
+          <div class="flex-1 overflow-y-auto p-6" id="chat-container">
+            <!-- Chat messages will be dynamically injected by JS -->
+          </div>
 
-            <!-- Answer form -->
-            <form method="POST" action="/send_response" id="answer-form" class="flex items-center gap-3 p-4">
+          <!-- Answer form -->
+          <div class="border-t border-[#ecedee] p-4 bg-white">
+            <form method="POST" action="/send_response" id="answer-form" class="flex items-center gap-3">
               <div class="flex items-center w-full rounded-xl bg-[#ecedee]">
                 <input
                   name="answer"
@@ -51,7 +92,7 @@
                 />
                 <button
                   type="submit"
-                  class="h-8 px-4 text-sm font-medium text-white bg-[#5b6570] rounded-full ml-2"
+                  class="h-8 px-4 text-sm font-medium text-white bg-[#5b6570] rounded-full ml-2 mr-2"
                 >
                   Send
                 </button>
@@ -62,157 +103,288 @@
       </div>
     </div>
 
-    <!-- Chat JS with proper escaping -->
+    <!-- JavaScript -->
     <script>
-       // Properly escape the first question
-       window.firstQuestion = {{ (session["questions"][-1]|tojson|safe) if session.get("questions") else 'null' }};
+      // Global variables
+      window.currentSessionId = {{ session_id|tojson|safe if session_id else 'null' }};
+      window.firstQuestion = {{ (session["questions"][-1]|tojson|safe) if session.get("questions") else 'null' }};
 
-       // Helper function to safely create text content
-       function createSafeTextElement(tag, className, text) {
-         const element = document.createElement(tag);
-         element.className = className;
-         element.textContent = text; // Use textContent instead of innerHTML for safety
-         return element;
-       }
-
-       // Helper function to escape HTML
-       function escapeHtml(text) {
-         const div = document.createElement('div');
-         div.textContent = text;
-         return div.innerHTML;
-       }
-    </script>
-    <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const chatContainer = document.getElementById("chat-container");
-
-  if (window.firstQuestion) {
-    const aiStart = document.createElement("div");
-    aiStart.className = "flex items-end gap-3 p-4";
-
-    const messageContainer = document.createElement("div");
-    messageContainer.className = "flex flex-1 flex-col gap-1 items-start";
-
-    const label = document.createElement("p");
-    label.className = "text-[#6e7377] text-[13px] font-normal leading-normal max-w-[360px]";
-    label.textContent = "AI Interviewer";
-
-    const messageBubble = document.createElement("p");
-    messageBubble.className = "text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-[#ecedee] text-[#141415]";
-    messageBubble.textContent = window.firstQuestion; // Use textContent for safety
-
-    messageContainer.appendChild(label);
-    messageContainer.appendChild(messageBubble);
-    aiStart.appendChild(messageContainer);
-    chatContainer.appendChild(aiStart);
-  }
-
-  const input = document.querySelector("input[placeholder='Type your answer here...']");
-  const form = document.getElementById("answer-form");
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const answer = input.value.trim();
-    if (!answer) return;
-
-    // Clear input
-    input.value = "";
-
-    // Add user bubble
-    const userMessage = document.createElement("div");
-    userMessage.className = "flex items-end gap-3 p-4 justify-end";
-
-    const userContainer = document.createElement("div");
-    userContainer.className = "flex flex-1 flex-col gap-1 items-end";
-
-    const userLabel = document.createElement("p");
-    userLabel.className = "text-[#6e7377] text-[13px] font-normal leading-normal max-w-[360px] text-right";
-    userLabel.textContent = "Candidate";
-
-    const userBubble = document.createElement("p");
-    userBubble.className = "text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-[#5b6570] text-neutral-50";
-    userBubble.textContent = answer;
-
-    userContainer.appendChild(userLabel);
-    userContainer.appendChild(userBubble);
-    userMessage.appendChild(userContainer);
-    chatContainer.appendChild(userMessage);
-
-    try {
-      // Send to backend
-      const res = await fetch("/send_response", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `answer=${encodeURIComponent(answer)}`
-      });
-
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
+      // Helper function to safely create text content
+      function createSafeTextElement(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+        return element;
       }
 
-      const data = await res.json();
+      // Helper function to escape HTML
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
 
-      // Add feedback bubble
-      const feedbackMessage = document.createElement("div");
-      feedbackMessage.className = "flex items-end gap-3 p-4";
+      // Load chat sessions for sidebar
+      async function loadChatSessions() {
+        try {
+          const response = await fetch('/api/chat_sessions');
+          const data = await response.json();
 
-      const feedbackContainer = document.createElement("div");
-      feedbackContainer.className = "flex flex-1 flex-col gap-1 items-start";
+          const sessionsList = document.getElementById('chat-sessions-list');
+          sessionsList.innerHTML = '';
 
-      const feedbackLabel = document.createElement("p");
-      feedbackLabel.className = "text-[#6e7377] text-[13px] font-normal leading-normal max-w-[360px]";
-      feedbackLabel.textContent = "AI Interviewer";
+          if (data.sessions && data.sessions.length > 0) {
+            data.sessions.forEach(session => {
+              const sessionElement = document.createElement('div');
+              const isActive = session._id === window.currentSessionId;
 
-      const feedbackBubble = document.createElement("p");
-      feedbackBubble.className = "text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-[#ecedee] text-[#141415]";
-      feedbackBubble.textContent = data.feedback;
+              sessionElement.className = `p-3 rounded-lg cursor-pointer transition-colors ${
+                isActive ? 'bg-gray-700' : 'hover:bg-gray-700'
+              }`;
 
-      feedbackContainer.appendChild(feedbackLabel);
-      feedbackContainer.appendChild(feedbackBubble);
-      feedbackMessage.appendChild(feedbackContainer);
-      chatContainer.appendChild(feedbackMessage);
+              const date = new Date(session.updated_at).toLocaleDateString();
+              const time = new Date(session.updated_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
-      // Add next question bubble
-      const nextQuestionMessage = document.createElement("div");
-      nextQuestionMessage.className = "flex items-end gap-3 p-4";
+              sessionElement.innerHTML = `
+                <div class="flex items-center justify-between group">
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium truncate">${escapeHtml(session.title)}</p>
+                    <p class="text-xs text-gray-400">${date} ${time}</p>
+                  </div>
+                  <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="viewSummary('${session._id}', event)" class="p-1 text-gray-400 hover:text-blue-400 transition-colors" title="View Summary">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14,2 14,8 20,8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10,9 9,9 8,9"></polyline>
+                      </svg>
+                    </button>
+                    <button onclick="deleteSession('${session._id}', event)" class="p-1 text-gray-400 hover:text-red-400 transition-colors" title="Delete Chat">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3,6 5,6 21,6"></polyline>
+                        <path d="m19,6v14a2,2 0 0,1-2,2H7a2,2 0 0,1-2,-2V6m3,0V4a2,2 0 0,1,2-2h4a2,2 0 0,1,2,2v2"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              `;
 
-      const questionContainer = document.createElement("div");
-      questionContainer.className = "flex flex-1 flex-col gap-1 items-start";
+              sessionElement.addEventListener('click', (e) => {
+                if (!e.target.closest('button')) {
+                  loadChatSession(session._id);
+                }
+              });
 
-      const questionLabel = document.createElement("p");
-      questionLabel.className = "text-[#6e7377] text-[13px] font-normal leading-normal max-w-[360px]";
-      questionLabel.textContent = "AI Interviewer";
+              sessionsList.appendChild(sessionElement);
+            });
+          } else {
+            sessionsList.innerHTML = '<p class="text-sm text-gray-400">No chat history yet</p>';
+          }
+        } catch (error) {
+          console.error('Error loading chat sessions:', error);
+        }
+      }
 
-      const questionBubble = document.createElement("p");
-      questionBubble.className = "text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-[#ecedee] text-[#141415]";
-      questionBubble.textContent = data.next_question;
+      // Load specific chat session
+      async function loadChatSession(sessionId) {
+        try {
+          window.location.href = `/chat/${sessionId}`;
+        } catch (error) {
+          console.error('Error loading chat session:', error);
+        }
+      }
 
-      questionContainer.appendChild(questionLabel);
-      questionContainer.appendChild(questionBubble);
-      nextQuestionMessage.appendChild(questionContainer);
-      chatContainer.appendChild(nextQuestionMessage);
+      // View interview summary
+      function viewSummary(sessionId, event) {
+        event.stopPropagation();
+        window.open(`/interview_summary/${sessionId}`, '_blank');
+      }
 
-      // Scroll to bottom
-      chatContainer.scrollTop = chatContainer.scrollHeight;
+      // Delete chat session
+      async function deleteSession(sessionId, event) {
+        event.stopPropagation();
 
-    } catch (error) {
-      console.error('Error sending response:', error);
+        if (!confirm('Are you sure you want to delete this chat?')) {
+          return;
+        }
 
-      // Add error message
-      const errorMessage = document.createElement("div");
-      errorMessage.className = "flex items-end gap-3 p-4";
-      errorMessage.innerHTML = `
-        <div class="flex flex-1 flex-col gap-1 items-start">
-          <p class="text-red-500 text-[13px] font-normal leading-normal max-w-[360px]">Error</p>
-          <p class="text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-red-100 text-red-800">
-            Sorry, there was an error processing your response. Please try again.
-          </p>
-        </div>
-      `;
-      chatContainer.appendChild(errorMessage);
-    }
-  });
-});
+        try {
+          const response = await fetch(`/delete_session/${sessionId}`, {
+            method: 'DELETE'
+          });
+
+          if (response.ok) {
+            loadChatSessions(); // Reload the sessions list
+
+            // If we deleted the current session, redirect to home
+            if (sessionId === window.currentSessionId) {
+              window.location.href = '/home';
+            }
+          } else {
+            alert('Error deleting chat session');
+          }
+        } catch (error) {
+          console.error('Error deleting session:', error);
+          alert('Error deleting chat session');
+        }
+      }
+
+      // Load chat history for current session
+      async function loadChatHistory() {
+        if (!window.currentSessionId) return;
+
+        try {
+          const response = await fetch(`/api/chat_history/${window.currentSessionId}`);
+          const data = await response.json();
+
+          const chatContainer = document.getElementById('chat-container');
+          chatContainer.innerHTML = '';
+
+          // Load previous messages
+          if (data.chat_history && data.chat_history.length > 0) {
+            data.chat_history.forEach((turn, index) => {
+              // Add question
+              addAIMessage(turn.question);
+
+              // Add user answer
+              addUserMessage(turn.answer);
+
+              // Add feedback (if not the last turn)
+              if (turn.feedback) {
+                addAIMessage(turn.feedback);
+              }
+            });
+          }
+
+          // Add current question if available
+          if (data.questions && data.questions.length > 0) {
+            const currentQuestion = data.questions[data.questions.length - 1];
+            // Only add if it's not already shown as feedback
+            const lastTurn = data.chat_history[data.chat_history.length - 1];
+            if (!lastTurn || lastTurn.question !== currentQuestion) {
+              addAIMessage(currentQuestion);
+            }
+          }
+
+          // Scroll to bottom
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+
+        } catch (error) {
+          console.error('Error loading chat history:', error);
+        }
+      }
+
+      // Add AI message to chat
+      function addAIMessage(message) {
+        const chatContainer = document.getElementById('chat-container');
+
+        const aiMessage = document.createElement('div');
+        aiMessage.className = 'flex items-start gap-3 mb-4';
+
+        const aiContainer = document.createElement('div');
+        aiContainer.className = 'flex flex-col gap-1 items-start max-w-2xl';
+
+        const aiLabel = document.createElement('p');
+        aiLabel.className = 'text-[#6e7377] text-xs font-medium mb-1';
+        aiLabel.textContent = 'AI Interviewer';
+
+        const aiBubble = document.createElement('div');
+        aiBubble.className = 'rounded-xl px-4 py-3 bg-[#ecedee] text-[#141415]';
+        aiBubble.textContent = message;
+
+        aiContainer.appendChild(aiLabel);
+        aiContainer.appendChild(aiBubble);
+        aiMessage.appendChild(aiContainer);
+        chatContainer.appendChild(aiMessage);
+      }
+
+      // Add user message to chat
+      function addUserMessage(message) {
+        const chatContainer = document.getElementById('chat-container');
+
+        const userMessage = document.createElement('div');
+        userMessage.className = 'flex items-start gap-3 mb-4 justify-end';
+
+        const userContainer = document.createElement('div');
+        userContainer.className = 'flex flex-col gap-1 items-end max-w-2xl';
+
+        const userLabel = document.createElement('p');
+        userLabel.className = 'text-[#6e7377] text-xs font-medium mb-1';
+        userLabel.textContent = 'You';
+
+        const userBubble = document.createElement('div');
+        userBubble.className = 'rounded-xl px-4 py-3 bg-[#5b6570] text-white';
+        userBubble.textContent = message;
+
+        userContainer.appendChild(userLabel);
+        userContainer.appendChild(userBubble);
+        userMessage.appendChild(userContainer);
+        chatContainer.appendChild(userMessage);
+      }
+
+      // Initialize page
+      document.addEventListener('DOMContentLoaded', async () => {
+        // Load sidebar sessions
+        await loadChatSessions();
+
+        // Load chat history if we have a session
+        if (window.currentSessionId) {
+          await loadChatHistory();
+        } else if (window.firstQuestion) {
+          // Show first question for new sessions
+          addAIMessage(window.firstQuestion);
+        }
+
+        // Handle form submission
+        const form = document.getElementById('answer-form');
+        const input = document.querySelector('input[name="answer"]');
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const answer = input.value.trim();
+          if (!answer) return;
+
+          // Clear input
+          input.value = '';
+
+          // Add user message
+          addUserMessage(answer);
+
+          try {
+            // Send to backend
+            const res = await fetch('/send_response', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: `answer=${encodeURIComponent(answer)}`
+            });
+
+            if (!res.ok) {
+              throw new Error(`HTTP error! status: ${res.status}`);
+            }
+
+            const data = await res.json();
+
+            // Add feedback
+            addAIMessage(data.feedback);
+
+            // Add next question
+            addAIMessage(data.next_question);
+
+            // Scroll to bottom
+            const chatContainer = document.getElementById('chat-container');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            // Reload sessions to update timestamps
+            await loadChatSessions();
+
+          } catch (error) {
+            console.error('Error sending response:', error);
+            addAIMessage('Sorry, there was an error processing your response. Please try again.');
+          }
+        });
+      });
     </script>
   </body>
 </html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
+    />
+    <title>Interview Summary</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  </head>
+
+  <body>
+    <div class="relative flex min-h-screen flex-col bg-neutral-50 overflow-x-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
+      <div class="flex h-full grow flex-col">
+        <!-- Header -->
+        <header class="flex items-center justify-between border-b border-[#ecedee] px-10 py-3">
+          <div class="flex items-center gap-4 text-[#141415]">
+            <div class="size-4">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H6V17.3333V30.6667H24V44H42V30.6667V17.3333H24V4Z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold">Interview Assistant</h2>
+          </div>
+          <div class="flex items-center gap-6">
+            <a class="text-sm font-medium text-[#141415]" href="/chat/{{ session_id }}">Back to Chat</a>
+            <a class="text-sm font-medium text-[#141415]" href="/home">Home</a>
+            <a href="/logout" class="text-sm font-bold bg-[#5b6570] text-white px-4 py-2 rounded-full">Logout</a>
+          </div>
+        </header>
+
+        <!-- Summary Section -->
+        <div class="flex flex-1 justify-center py-10 px-6">
+          <div class="w-full max-w-4xl">
+            <div class="bg-white rounded-xl shadow-sm border border-[#ecedee] p-8">
+              <!-- Header -->
+              <div class="mb-8">
+                <h1 class="text-3xl font-bold text-[#141415] mb-2">{{ session_title }}</h1>
+                <p class="text-base text-[#6e7377]">Comprehensive interview performance analysis</p>
+              </div>
+
+              <!-- Summary Content -->
+              <div class="prose prose-gray max-w-none">
+                <div class="bg-[#f8f9fa] rounded-lg p-6 border-l-4 border-blue-500">
+                  <div class="whitespace-pre-wrap">{{ summary|nl2br|safe }}</div>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="mt-8 flex items-center gap-4 pt-6 border-t border-[#ecedee]">
+                <a href="/chat/{{ session_id }}"
+                   class="flex items-center justify-center h-10 px-6 rounded-full bg-[#141415] text-white text-sm font-bold hover:bg-[#2c2c2c] transition-colors">
+                  Continue Interview
+                </a>
+                <a href="/new_chat"
+                   class="flex items-center justify-center h-10 px-6 rounded-full border border-[#141415] text-[#141415] text-sm font-bold hover:bg-[#f8f9fa] transition-colors">
+                  Start New Interview
+                </a>
+                <button onclick="window.print()"
+                        class="flex items-center justify-center h-10 px-6 rounded-full bg-[#ecedee] text-[#141415] text-sm font-bold hover:bg-[#e0e1e2] transition-colors">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                  </svg>
+                  Print Summary
+                </button>
+              </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="bg-white rounded-xl shadow-sm border border-[#ecedee] p-6">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                  </div>
+                  <h3 class="text-lg font-semibold text-[#141415]">Technical Skills</h3>
+                </div>
+                <p class="text-sm text-[#6e7377]">Assessment of technical competencies and problem-solving approach</p>
+              </div>
+
+              <div class="bg-white rounded-xl shadow-sm border border-[#ecedee] p-6">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                    </svg>
+                  </div>
+                  <h3 class="text-lg font-semibold text-[#141415]">Communication</h3>
+                </div>
+                <p class="text-sm text-[#6e7377]">Clarity of explanations and ability to articulate ideas effectively</p>
+              </div>
+
+              <div class="bg-white rounded-xl shadow-sm border border-[#ecedee] p-6">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                  </div>
+                  <h3 class="text-lg font-semibold text-[#141415]">Problem Solving</h3>
+                </div>
+                <p class="text-sm text-[#6e7377]">Analytical thinking and approach to complex challenges</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Print styles -->
+    <style media="print">
+      @page { margin: 1in; }
+      .no-print { display: none !important; }
+      body { font-size: 12pt; line-height: 1.5; }
+      .prose { max-width: none !important; }
+    </style>
+  </body>
+</html>

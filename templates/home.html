@@ -80,8 +80,39 @@
             </div>
           </form>
 
-          <!-- Optional Side Image -->
-          <div class="hidden md:flex w-[360px]">
+          <!-- Recent Sessions and Side Content -->
+          <div class="hidden md:flex w-[360px] flex-col">
+            <!-- Recent Sessions -->
+            {% if recent_sessions %}
+            <div class="bg-white rounded-xl shadow-sm border border-[#ecedee] p-6 mb-6">
+              <h3 class="text-lg font-semibold text-[#141415] mb-4">Recent Interviews</h3>
+              <div class="space-y-3">
+                {% for session in recent_sessions %}
+                <div class="flex items-center justify-between p-3 bg-[#f8f9fa] rounded-lg hover:bg-[#ecedee] transition-colors cursor-pointer" onclick="window.location.href='/chat/{{ session._id }}'">
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-[#141415] truncate">{{ session.title }}</p>
+                    <p class="text-xs text-[#6e7377]">{{ session.updated_at.strftime('%b %d, %Y') }}</p>
+                    <p class="text-xs text-[#6e7377]">{{ session.chat_history|length }} questions answered</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    {% if session.chat_history|length > 0 %}
+                    <a href="/interview_summary/{{ session._id }}" class="text-blue-600 hover:text-blue-800" onclick="event.stopPropagation();" title="View Summary">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                      </svg>
+                    </a>
+                    {% endif %}
+                    <svg class="w-4 h-4 text-[#6e7377]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Side Image -->
             <div class="w-full bg-neutral-50 p-4">
               <div class="w-full aspect-[2/3] rounded-xl bg-cover bg-center"
                 style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDjZY1fJKRN8JRh6EanOf-bbQDAUk6Bja3idtTNGnjSendR5TkG-RRvpXRf2y2CJUFlE6zv5vH2ln6msUMrbtLuXOuZdN0xpMcn4sJ96OWM7-PliP3GL-iDDt2X5OyN2HRF_VWfxABfjCRdUobh3s-3eBbyNu4K_iGchIbzVCkmFwQdSyJQJ3xo1tch-lJNWGnIB4gE8Q9kHtUl_3BFTFDS-cEYNA439he8k1htoZEy17k_W2dEhQdeMj2ccUDBXBYjBldVbPV5daG8");'>
