@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
+    />
+    <title>Interview Chat</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  </head>
+
+  <body>
+    <div class="relative flex min-h-screen flex-col bg-neutral-50 overflow-x-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
+      <div class="flex h-full grow flex-col">
+        <!-- Header -->
+        <header class="flex items-center justify-between border-b border-[#ecedee] px-10 py-3">
+          <div class="flex items-center gap-4 text-[#141415]">
+            <div class="size-4">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H6V17.3333V30.6667H24V44H42V30.6667V17.3333H24V4Z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold">Interview Assistant</h2>
+          </div>
+          <div class="flex items-center gap-6">
+            <a class="text-sm font-medium text-[#141415]" href="/home">Back</a>
+            <a href="/logout" class="text-sm font-bold bg-[#5b6570] text-white px-4 py-2 rounded-full">Logout</a>
+          </div>
+        </header>
+
+        <!-- Chat Section -->
+        <div class="flex flex-1 justify-center py-5 px-10">
+          <div class="flex flex-col w-full max-w-[960px]">
+            <h2 class="text-[28px] font-bold text-center pb-3 pt-5 text-[#141415]">Software Engineering</h2>
+            <div class="flex-grow" id="chat-container">
+              <!-- Chat messages will be dynamically injected by JS -->
+            </div>
+
+            <!-- Answer form -->
+            <form method="POST" action="/send_response" id="answer-form" class="flex items-center gap-3 p-4">
+              <div class="flex items-center w-full rounded-xl bg-[#ecedee]">
+                <input
+                  name="answer"
+                  required
+                  placeholder="Type your answer here..."
+                  class="form-input w-full border-none bg-[#ecedee] rounded-l-xl h-12 px-4 text-base placeholder:text-[#6e7377] text-[#141415] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  class="h-8 px-4 text-sm font-medium text-white bg-[#5b6570] rounded-full ml-2"
+                >
+                  Send
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat JS with proper escaping -->
+    <script>
+       // Properly escape the first question
+       window.firstQuestion = {{ (session["questions"][-1]|tojson|safe) if session.get("questions") else 'null' }};
+
+       // Helper function to safely create text content
+       function createSafeTextElement(tag, className, text) {
+         const element = document.createElement(tag);
+         element.className = className;
+         element.textContent = text; // Use textContent instead of innerHTML for safety
+         return element;
+       }
+
+       // Helper function to escape HTML
+       function escapeHtml(text) {
+         const div = document.createElement('div');
+         div.textContent = text;
+         return div.innerHTML;
+       }
+    </script>
+    <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const chatContainer = document.getElementById("chat-container");
+
+  if (window.firstQuestion) {
+    const aiStart = document.createElement("div");
+    aiStart.className = "flex items-end gap-3 p-4";
+
+    const messageContainer = document.createElement("div");
+    messageContainer.className = "flex flex-1 flex-col gap-1 items-start";
+
+    const label = document.createElement("p");
+    label.className = "text-[#6e7377] text-[13px] font-normal leading-normal max-w-[360px]";
+    label.textContent = "AI Interviewer";
+
+    const messageBubble = document.createElement("p");
+    messageBubble.className = "text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-[#ecedee] text-[#141415]";
+    messageBubble.textContent = window.firstQuestion; // Use textContent for safety
+
+    messageContainer.appendChild(label);
+    messageContainer.appendChild(messageBubble);
+    aiStart.appendChild(messageContainer);
+    chatContainer.appendChild(aiStart);
+  }
+
+  const input = document.querySelector("input[placeholder='Type your answer here...']");
+  const form = document.getElementById("answer-form");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const answer = input.value.trim();
+    if (!answer) return;
+
+    // Clear input
+    input.value = "";
+
+    // Add user bubble
+    const userMessage = document.createElement("div");
+    userMessage.className = "flex items-end gap-3 p-4 justify-end";
+
+    const userContainer = document.createElement("div");
+    userContainer.className = "flex flex-1 flex-col gap-1 items-end";
+
+    const userLabel = document.createElement("p");
+    userLabel.className = "text-[#6e7377] text-[13px] font-normal leading-normal max-w-[360px] text-right";
+    userLabel.textContent = "Candidate";
+
+    const userBubble = document.createElement("p");
+    userBubble.className = "text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-[#5b6570] text-neutral-50";
+    userBubble.textContent = answer;
+
+    userContainer.appendChild(userLabel);
+    userContainer.appendChild(userBubble);
+    userMessage.appendChild(userContainer);
+    chatContainer.appendChild(userMessage);
+
+    try {
+      // Send to backend
+      const res = await fetch("/send_response", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `answer=${encodeURIComponent(answer)}`
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+
+      const data = await res.json();
+
+      // Add feedback bubble
+      const feedbackMessage = document.createElement("div");
+      feedbackMessage.className = "flex items-end gap-3 p-4";
+
+      const feedbackContainer = document.createElement("div");
+      feedbackContainer.className = "flex flex-1 flex-col gap-1 items-start";
+
+      const feedbackLabel = document.createElement("p");
+      feedbackLabel.className = "text-[#6e7377] text-[13px] font-normal leading-normal max-w-[360px]";
+      feedbackLabel.textContent = "AI Interviewer";
+
+      const feedbackBubble = document.createElement("p");
+      feedbackBubble.className = "text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-[#ecedee] text-[#141415]";
+      feedbackBubble.textContent = data.feedback;
+
+      feedbackContainer.appendChild(feedbackLabel);
+      feedbackContainer.appendChild(feedbackBubble);
+      feedbackMessage.appendChild(feedbackContainer);
+      chatContainer.appendChild(feedbackMessage);
+
+      // Add next question bubble
+      const nextQuestionMessage = document.createElement("div");
+      nextQuestionMessage.className = "flex items-end gap-3 p-4";
+
+      const questionContainer = document.createElement("div");
+      questionContainer.className = "flex flex-1 flex-col gap-1 items-start";
+
+      const questionLabel = document.createElement("p");
+      questionLabel.className = "text-[#6e7377] text-[13px] font-normal leading-normal max-w-[360px]";
+      questionLabel.textContent = "AI Interviewer";
+
+      const questionBubble = document.createElement("p");
+      questionBubble.className = "text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-[#ecedee] text-[#141415]";
+      questionBubble.textContent = data.next_question;
+
+      questionContainer.appendChild(questionLabel);
+      questionContainer.appendChild(questionBubble);
+      nextQuestionMessage.appendChild(questionContainer);
+      chatContainer.appendChild(nextQuestionMessage);
+
+      // Scroll to bottom
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+    } catch (error) {
+      console.error('Error sending response:', error);
+
+      // Add error message
+      const errorMessage = document.createElement("div");
+      errorMessage.className = "flex items-end gap-3 p-4";
+      errorMessage.innerHTML = `
+        <div class="flex flex-1 flex-col gap-1 items-start">
+          <p class="text-red-500 text-[13px] font-normal leading-normal max-w-[360px]">Error</p>
+          <p class="text-base font-normal leading-normal flex max-w-[360px] rounded-xl px-4 py-3 bg-red-100 text-red-800">
+            Sorry, there was an error processing your response. Please try again.
+          </p>
+        </div>
+      `;
+      chatContainer.appendChild(errorMessage);
+    }
+  });
+});
+    </script>
+  </body>
+</html>

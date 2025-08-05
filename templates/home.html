@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
+    />
+    <title>Interview Assistant</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  </head>
+
+  <body>
+    <div class="relative flex min-h-screen flex-col bg-neutral-50 overflow-x-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
+      <div class="flex h-full grow flex-col">
+        <!-- Header -->
+        <header class="flex items-center justify-between border-b border-[#ecedee] px-10 py-3">
+          <div class="flex items-center gap-4 text-[#141415]">
+            <div class="size-4">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H6V17.3333V30.6667H24V44H42V30.6667V17.3333H24V4Z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold">Interview Assistant</h2>
+          </div>
+
+          <div class="flex items-center gap-9">
+            <a class="text-sm font-medium text-[#141415]" href="#">Home</a>
+            <a class="text-sm font-medium text-[#141415]" href="#">About</a>
+            <a class="text-sm font-medium text-[#141415]" href="#">Contact</a>
+          </div>
+
+          <a href="/logout"
+            class="flex items-center justify-center h-10 px-4 rounded-full bg-[#5b6570] text-white text-sm font-bold"
+          >
+            Logout
+          </a>
+        </header>
+
+        <!-- Form Section -->
+        <div class="flex flex-1 justify-center py-10 px-6 gap-6">
+          <form method="POST" action="/upload_resume" enctype="multipart/form-data" class="w-full max-w-[640px]">
+            <h2 class="text-[28px] font-bold px-4 pb-3">Prepare for Your Next Interview</h2>
+            <p class="text-base px-4 pb-6">Upload your resume and describe your specialties to generate tailored interview questions.</p>
+
+            <div class="flex flex-wrap items-end gap-4 px-4 py-3">
+              <label class="flex flex-col w-full">
+                <p class="text-base font-medium pb-2">Upload Resume (PDF/DOC)</p>
+                <input
+                  type="file"
+                  name="resume"
+                  accept=".pdf,.doc,.docx,.txt"
+                  required
+                  class="form-input w-full rounded-xl border border-[#dadbdd] bg-neutral-50 h-14 p-[15px] text-base"
+                />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-end gap-4 px-4 py-3">
+              <label class="flex flex-col w-full">
+                <p class="text-base font-medium pb-2">Enter Your Specialties</p>
+                <textarea
+                  name="specialties"
+                  placeholder="Skills, experience, goals, etc."
+                  class="form-input w-full rounded-xl border border-[#dadbdd] bg-neutral-50 min-h-36 p-[15px] text-base"
+                ></textarea>
+              </label>
+            </div>
+
+            <div class="flex justify-end px-4 py-3">
+              <button
+                type="submit"
+                class="flex items-center justify-center h-10 px-4 rounded-full bg-[#141415] text-white text-sm font-bold"
+              >
+                Start Interview
+              </button>
+            </div>
+          </form>
+
+          <!-- Optional Side Image -->
+          <div class="hidden md:flex w-[360px]">
+            <div class="w-full bg-neutral-50 p-4">
+              <div class="w-full aspect-[2/3] rounded-xl bg-cover bg-center"
+                style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDjZY1fJKRN8JRh6EanOf-bbQDAUk6Bja3idtTNGnjSendR5TkG-RRvpXRf2y2CJUFlE6zv5vH2ln6msUMrbtLuXOuZdN0xpMcn4sJ96OWM7-PliP3GL-iDDt2X5OyN2HRF_VWfxABfjCRdUobh3s-3eBbyNu4K_iGchIbzVCkmFwQdSyJQJ3xo1tch-lJNWGnIB4gE8Q9kHtUl_3BFTFDS-cEYNA439he8k1htoZEy17k_W2dEhQdeMj2ccUDBXBYjBldVbPV5daG8");'>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
