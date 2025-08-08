@@ -36,6 +36,8 @@ def generate_next_question(cv_text, chat_history):
                 prompt_parts.append(f"A: {turn['answer']}")
                 if turn.get('feedback'):
                     prompt_parts.append(f"Feedback: {turn['feedback']}")
+                elif turn.get('response'):  # For voice interviews
+                    prompt_parts.append(f"Response: {turn['response']}")
 
             prompt_parts.append(
                 f"Based on the {len(chat_history)} previous exchanges, generate the next logical interview question. "
@@ -119,6 +121,63 @@ def analyze_response(question, answer, history=None):
         return "Thank you for your response. Your answer shows good understanding. Let's continue with the next question."
 
 
+def generate_voice_response(question, answer, history=None, cv_text=""):
+    """
+    Generates a natural conversational response for voice interviews.
+    This response will be sent to HeyGen avatar to speak.
+    """
+    try:
+        prompt_parts = []
+
+        prompt_parts.append(
+            "You are an experienced technical interviewer conducting a voice interview. "
+            "Generate a natural, conversational response that acknowledges the candidate's answer "
+            "and provides brief, encouraging feedback. Keep it concise (1-2 sentences) since this "
+            "will be spoken by an avatar. The tone should be warm, professional, and encouraging."
+        )
+
+        if cv_text:
+            prompt_parts.append(f"Candidate's background:\n{cv_text}\n")
+
+        if history and len(history) > 0:
+            prompt_parts.append("Previous conversation context:")
+            # Include recent history for context (last 2 exchanges to avoid token limits)
+            recent_history = history[-2:] if len(history) > 2 else history
+            for turn in recent_history[:-1]:  # Exclude current turn
+                prompt_parts.append(f"Q: {turn['question']}")
+                prompt_parts.append(f"A: {turn['answer']}")
+                if turn.get('response'):
+                    prompt_parts.append(f"Response: {turn['response']}")
+
+        prompt_parts.append(
+            f"Current exchange:\n"
+            f"Question: {question}\n"
+            f"Candidate's Answer: {answer}\n\n"
+            f"Generate a brief, natural spoken response (1-2 sentences) that:\n"
+            f"- Acknowledges their answer positively\n"
+            f"- Provides brief constructive feedback if needed\n"
+            f"- Maintains interview flow\n"
+            f"- Uses conversational language suitable for speech\n\n"
+            f"Examples of good responses:\n"
+            f"- 'That's a great example of problem-solving. I can see you have solid experience with that technology.'\n"
+            f"- 'Interesting approach. Your experience with those frameworks really shows.'\n"
+            f"- 'Good explanation. I appreciate how you broke down that complex process.'"
+        )
+
+        response = client.models.generate_content(
+            model="gemini-2.0-flash-exp",
+            contents=prompt_parts
+        )
+
+        voice_response = response.text.strip()
+        print(f"DEBUG: Generated voice response from Gemini: {voice_response}")
+        return voice_response
+
+    except Exception as e:
+        print(f"ERROR in generate_voice_response: {e}")
+        return "Thank you for that response. That's helpful insight."
+
+
 def generate_interview_summary(cv_text, chat_history):
     """
     Generates a summary of the interview performance for the candidate.
@@ -140,6 +199,8 @@ def generate_interview_summary(cv_text, chat_history):
         for i, turn in enumerate(chat_history, 1):
             prompt_parts.append(f"Question {i}: {turn['question']}")
             prompt_parts.append(f"Answer {i}: {turn['answer']}")
+            if turn.get('response'):  # Voice interviews
+                prompt_parts.append(f"Response {i}: {turn['response']}")
 
         prompt_parts.append(
             "Provide a comprehensive interview summary including:\n"

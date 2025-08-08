@@ -4,12 +4,15 @@ from flask_pymongo import PyMongo
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 from auth import auth_bp, init_oauth
-from gemini_utils import generate_next_question, analyze_response, generate_interview_summary
+from gemini_utils import generate_next_question, analyze_response, generate_interview_summary, generate_voice_response
 from cv_parser import parse_cv
 import json
 from datetime import datetime
 from bson import ObjectId
 import re
+from faster_whisper import WhisperModel
+import tempfile
+import io
 
 load_dotenv()
 
@@ -17,6 +20,9 @@ app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB limit
 app.config["MONGO_URI"] = "mongodb://localhost:27017/Interview_Assistant"
+
+# Initialize Whisper model (you can use different model sizes)
+whisper_model = WhisperModel(model_size_or_path="base.en") # or "small", "medium", "large"
 
 
 # Custom template filter for newlines to <br> tags
@@ -101,6 +107,201 @@ def upload_resume():
     except Exception as e:
         print(f"ERROR in upload_resume: {e}")
         return redirect("/home?error=upload_failed")
+
+
+@app.route("/upload_resume_voice", methods=["POST"])
+def upload_resume_voice():
+    """Upload resume for voice interview mode"""
+    if "user" not in session:
+        return redirect("/")
+
+    file = request.files["resume"]
+    specialties = request.form.get("specialties", "")
+    filename = secure_filename(file.filename)
+    file_bytes = file.read()
+
+    try:
+        parsed_text = parse_cv(file_bytes, filename)
+        full_text = parsed_text + "\n" + specialties
+        first_question = generate_next_question(full_text, [])
+
+        print(f"DEBUG: Generated first question for voice: {first_question}")
+
+        # Create a new voice chat session
+        chat_session = {
+            "user_email": session["user"]["email"],
+            "title": f"Voice Interview - {datetime.now().strftime('%Y-%m-%d %H:%M')}",
+            "resume": parsed_text,
+            "resume_filename": filename,
+            "specialties": specialties,
+            "questions": [first_question],
+            "chat_history": [],
+            "interview_type": "voice",
+            "created_at": datetime.now(),
+            "updated_at": datetime.now()
+        }
+
+        result = mongo.db.ChatSessions.insert_one(chat_session)
+        session_id = str(result.inserted_id)
+
+        # Store current session info
+        session["current_voice_session_id"] = session_id
+        session["voice_questions"] = [first_question]
+        print(f"DEBUG: Created new voice session with ID: {session_id}")
+
+        return redirect("/avatar")
+
+    except Exception as e:
+        print(f"ERROR in upload_resume_voice: {e}")
+        return redirect("/home?error=upload_failed")
+
+
+# Add this to your app.py
+
+# Replace your existing @app.route("/avatar") function with this:
+
+@app.route("/avatar")
+def avatar():
+    """Voice interview page with HeyGen avatar"""
+    if "user" not in session:
+        return redirect("/")
+
+    # Check if we have a voice session
+    voice_session_id = session.get("current_voice_session_id")
+    if not voice_session_id:
+        return redirect("/home")
+
+    # Get the first question for the avatar
+    voice_questions = session.get("voice_questions", [])
+    first_question = voice_questions[0] if voice_questions else "Tell me about yourself."
+
+    # Get the HeyGen API key from environment variables
+    heygen_api_key = os.getenv("HEYGEN_API_KEY")
+
+    # Debug print to check if API key is loaded
+    print(f"DEBUG: HeyGen API Key loaded: {'Yes' if heygen_api_key else 'No'}")
+    if heygen_api_key:
+        print(f"DEBUG: API Key starts with: {heygen_api_key[:10]}...")
+    else:
+        print("ERROR: HEYGEN_API_KEY not found in environment variables!")
+
+    return render_template("avatar.html",
+                           first_question=first_question,
+                           session_id=voice_session_id,
+                           heygen_api_key=heygen_api_key)
+
+@app.route("/api/transcribe_audio", methods=["POST"])
+def transcribe_audio():
+    """Transcribe audio using Faster Whisper"""
+    if "user" not in session:
+        return {"error": "Unauthorized"}, 401
+
+    try:
+        if 'audio' not in request.files:
+            return {"error": "No audio file provided"}, 400
+
+        audio_file = request.files['audio']
+
+        # Save audio to temporary file
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_audio:
+            audio_file.save(temp_audio.name)
+
+            # Transcribe using Whisper - FIX: Correct API usage
+            segments, info = whisper_model.transcribe(temp_audio.name)
+
+            # Extract text from segments
+            transcription = ""
+            for segment in segments:
+                transcription += segment.text
+
+            transcription = transcription.strip()
+
+            # Clean up temp file
+            os.unlink(temp_audio.name)
+
+            print(f"DEBUG: Transcribed audio: {transcription}")
+            return {"transcription": transcription}
+
+    except Exception as e:
+        print(f"ERROR in transcribe_audio: {e}")
+        return {"error": "Transcription failed"}, 500
+
+@app.route("/api/voice_response", methods=["POST"])
+def voice_response():
+    """Generate response for voice interview using Gemini"""
+    if "user" not in session:
+        return {"error": "Unauthorized"}, 401
+
+    try:
+        data = request.get_json()
+        user_response = data.get("response", "").strip()
+
+        if not user_response:
+            return {"error": "No response provided"}, 400
+
+        voice_session_id = session.get("current_voice_session_id")
+        if not voice_session_id:
+            return {"error": "No active voice session"}, 400
+
+        # Get current voice session
+        chat_session = mongo.db.ChatSessions.find_one({
+            "_id": ObjectId(voice_session_id),
+            "user_email": session["user"]["email"]
+        })
+
+        if not chat_session:
+            return {"error": "Voice session not found"}, 404
+
+        cv_text = chat_session.get("resume", "")
+        specialties = chat_session.get("specialties", "")
+        full_cv_text = cv_text + "\n" + specialties
+        chat_history = chat_session.get("chat_history", [])
+        questions = chat_session.get("questions", [])
+        current_question = questions[-1] if questions else "Tell me about yourself."
+
+        print(f"DEBUG: Voice - Current question: {current_question}")
+        print(f"DEBUG: Voice - User response: {user_response}")
+
+        # Generate response using Gemini (specialized for voice)
+        gemini_response = generate_voice_response(current_question, user_response, chat_history, full_cv_text)
+
+        # Add to chat history
+        chat_history.append({
+            "question": current_question,
+            "answer": user_response,
+            "response": gemini_response,
+            "timestamp": datetime.now()
+        })
+
+        # Generate next question
+        next_question = generate_next_question(full_cv_text, chat_history)
+        questions.append(next_question)
+
+        # Update database
+        mongo.db.ChatSessions.update_one(
+            {"_id": ObjectId(voice_session_id)},
+            {"$set": {
+                "chat_history": chat_history,
+                "questions": questions,
+                "updated_at": datetime.now(),
+                "title": f"Voice Interview - {datetime.now().strftime('%Y-%m-%d %H:%M')}"
+            }}
+        )
+
+        # Update session
+        session["voice_questions"] = questions
+
+        print(f"DEBUG: Voice - Gemini response: {gemini_response}")
+        print(f"DEBUG: Voice - Next question: {next_question}")
+
+        return {
+            "gemini_response": gemini_response,
+            "next_question": next_question
+        }
+
+    except Exception as e:
+        print(f"ERROR in voice_response: {e}")
+        return {"error": "Failed to generate response"}, 500
 
 
 @app.route("/chat")
@@ -251,7 +452,7 @@ def send_response():
                 "chat_history": chat_history,
                 "questions": questions,
                 "updated_at": datetime.now(),
-                "title": f"Interview - {datetime.now().strftime('%Y-%m-%d %H:%M')}"  # Update title with latest time
+                "title": f"Interview - {datetime.now().strftime('%Y-%m-%d %H:%M')}"
             }}
         )
 
@@ -276,7 +477,9 @@ def new_chat():
 
     # Clear current session data
     session.pop("current_session_id", None)
+    session.pop("current_voice_session_id", None)
     session.pop("questions", None)
+    session.pop("voice_questions", None)
 
     return redirect("/home")
 
@@ -300,6 +503,10 @@ def delete_session(session_id):
         if session.get("current_session_id") == session_id:
             session.pop("current_session_id", None)
             session.pop("questions", None)
+
+        if session.get("current_voice_session_id") == session_id:
+            session.pop("current_voice_session_id", None)
+            session.pop("voice_questions", None)
 
         return {"success": True}
 

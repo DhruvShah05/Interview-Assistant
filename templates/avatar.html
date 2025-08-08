@@ -1,4 +1,5 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
     <link
@@ -8,10 +9,11 @@
       href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
     />
 
-    <title>Stitch Design</title>
+    <title>Voice Interview</title>
     <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
 
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
   </head>
   <body>
     <div class="relative flex size-full min-h-screen flex-col bg-neutral-50 group/design-root overflow-x-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
@@ -26,44 +28,61 @@
                 ></path>
               </svg>
             </div>
-            <h2 class="text-[#141415] text-lg font-bold leading-tight tracking-[-0.015em]">Interview Prep</h2>
+            <h2 class="text-[#141415] text-lg font-bold leading-tight tracking-[-0.015em]">Voice Interview</h2>
           </div>
           <div class="flex flex-1 justify-end gap-8">
             <div class="flex items-center gap-9">
-              <a class="text-[#141415] text-sm font-medium leading-normal" href="#">Dashboard</a>
-              <a class="text-[#141415] text-sm font-medium leading-normal" href="#">Practice</a>
-              <a class="text-[#141415] text-sm font-medium leading-normal" href="#">Resources</a>
+              <a class="text-[#141415] text-sm font-medium leading-normal" href="/home">Home</a>
+              <a class="text-[#141415] text-sm font-medium leading-normal" href="/new_chat">New Chat</a>
             </div>
             <button
               class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 bg-[#ecedee] text-[#141415] gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-2.5"
+              onclick="endInterview()"
             >
-              <div class="text-[#141415]" data-icon="Question" data-size="20px" data-weight="regular">
+              <div class="text-[#141415]" data-icon="X" data-size="20px" data-weight="regular">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
-                  <path
-                    d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"
-                  ></path>
+                  <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"></path>
                 </svg>
               </div>
+              End Interview
             </button>
-            <div
-              class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10"
-              style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDaC5CIE1T86HJSfckngKqm1LCuqH2-OuZ5dMX56ixsiXBOp2p6CdS7Kt9dMOTS5lzKcBBkjFBNbXmGybpUATPRNe0YX9McNkXeju1wsxgrEVf2g8SY1MGtbV10p8ZRENK67F7kkjMQO9fXSKjx3XmVl4oMUwhsvKcmlu64C-E11ki8YOmNmNHr8sCMc-yKOTInvyECDuX7sMbcoG7lVEUFnEn4yl8D2NiFsYG6phkQxISN3HByh3KKKy_wlWRMxJ7jKOMJ19sgi7Jw");'
-            ></div>
+            <a href="/logout"
+              class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex items-center justify-center bg-[#5b6570] text-white text-sm font-bold"
+            >
+              {{ session['user']['name'][0] if session.get('user', {}).get('name') else 'U' }}
+            </a>
           </div>
         </header>
+
         <div class="px-40 flex flex-1 justify-center py-5">
           <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+            <!-- Avatar Section -->
             <div class="@container">
               <div class="@[480px]:px-4 @[480px]:py-3">
                 <div
-                  class="w-full bg-center bg-no-repeat bg-cover flex flex-col justify-end overflow-hidden bg-neutral-50 @[480px]:rounded-xl min-h-80"
-                  style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDKYiUbLVy42b4o4ySk_Vs_ueHk8826rHH3P3w2niT0UNRJO_s9kucwD_57MZbfvh7uCHgZmKjcuRYO_tCtbJhVbrSgjJ_6d6yFsdkitR3N3OsvxuPThhOHAxuf0XIX_M9Pc6WwVm-P9hg5EmzEIHkcdhKy59Bt6GJShnDOKhHo2xYbE5tamVtdrHsQfdUoI8xs19RLqguN5dMpPPJzKpUpNJJxlvbpmE-YJssbM12-C3KGL1izwku5p8nKrDxz3457yRpKq-LDQE5c");'
-                ></div>
+                  class="w-full bg-center bg-no-repeat bg-cover flex flex-col justify-end overflow-hidden bg-neutral-50 @[480px]:rounded-xl min-h-80 relative"
+                >
+                  <video
+                    id="mediaElement"
+                    class="w-full h-full object-cover rounded-xl"
+                    autoplay
+                    style="transform: scaleX(-1);"
+                  ></video>
+
+                  <!-- Status overlay -->
+                  <div id="statusOverlay" class="absolute top-4 left-4 bg-black bg-opacity-70 text-white px-3 py-1 rounded-full text-sm">
+                    Initializing...
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="flex px-4 py-3 justify-center">
+
+            <!-- Recording Controls -->
+            <div class="flex px-4 py-3 justify-center gap-4">
               <button
-                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-[#5b6570] text-neutral-50 gap-2 pl-4 text-sm font-bold leading-normal tracking-[0.015em]"
+                id="recordingBtn"
+                disabled
+                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-[#5b6570] text-neutral-50 gap-2 pl-4 text-sm font-bold leading-normal tracking-[0.015em] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <div class="text-neutral-50" data-icon="Microphone" data-size="20px" data-weight="regular">
                   <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
@@ -72,42 +91,595 @@
                     ></path>
                   </svg>
                 </div>
-                <span class="truncate">Start Recording</span>
+                <span class="truncate" id="recordingText">Start Recording</span>
+              </button>
+
+              <!-- Test button to manually send first question -->
+              <button
+                id="testQuestionBtn"
+                disabled
+                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-blue-600 text-neutral-50 gap-2 pl-4 text-sm font-bold leading-normal tracking-[0.015em] disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <div class="text-neutral-50" data-icon="Play" data-size="20px" data-weight="regular">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+                    <path d="m232.4,114.49-152-88a16,16,0,0,0-16.4-.09A16,16,0,0,0,56,40V216a16,16,0,0,0,8,13.6,16,16,0,0,0,16.4-.09l152-88a16,16,0,0,0,0-27ZM72,199.5V56.5l128,72Z"></path>
+                  </svg>
+                </div>
+                <span class="truncate">Say Question</span>
               </button>
             </div>
-            <p class="text-[#141415] text-base font-normal leading-normal pb-3 pt-1 px-4 text-center">Real-time transcript will appear here as you speak.</p>
-            <h2 class="text-[#141415] text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">Feedback</h2>
-            <div class="flex flex-wrap gap-4 p-4">
-              <div class="flex min-w-[158px] flex-1 flex-col gap-2 rounded-xl p-6 border border-[#dadbdd]">
-                <p class="text-[#141415] text-base font-medium leading-normal">Tone</p>
-                <p class="text-[#141415] tracking-light text-2xl font-bold leading-tight">Neutral</p>
-              </div>
-              <div class="flex min-w-[158px] flex-1 flex-col gap-2 rounded-xl p-6 border border-[#dadbdd]">
-                <p class="text-[#141415] text-base font-medium leading-normal">Correctness</p>
-                <p class="text-[#141415] tracking-light text-2xl font-bold leading-tight">Good</p>
-              </div>
-              <div class="flex min-w-[158px] flex-1 flex-col gap-2 rounded-xl p-6 border border-[#dadbdd]">
-                <p class="text-[#141415] text-base font-medium leading-normal">Grammar</p>
-                <p class="text-[#141415] tracking-light text-2xl font-bold leading-tight">Excellent</p>
-              </div>
+
+            <p class="text-[#141415] text-base font-normal leading-normal pb-3 pt-1 px-4 text-center">
+              <span id="transcriptText">Click "Start Recording" to begin speaking. Your voice will be transcribed and sent to the AI interviewer.</span>
+            </p>
+
+            <!-- Current Question Display -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mx-4 mb-4">
+              <h3 class="text-blue-800 font-semibold mb-2">Current Question:</h3>
+              <p id="currentQuestion" class="text-blue-700">{{ first_question }}</p>
             </div>
+
+            <!-- System Status -->
             <div class="flex justify-center">
               <div class="flex flex-1 gap-3 flex-wrap px-4 py-3 max-w-[480px] justify-center">
-                <button
-                  class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-[#ecedee] text-[#141415] text-sm font-bold leading-normal tracking-[0.015em] grow"
-                >
-                  <span class="truncate">Text-Only Mode</span>
-                </button>
-                <button
-                  class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-4 bg-[#ecedee] text-[#141415] text-sm font-bold leading-normal tracking-[0.015em] grow"
-                >
-                  <span class="truncate">End Interview</span>
-                </button>
+                <div id="systemStatus" class="text-sm text-gray-600 text-center">
+                  Setting up interview session...
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
+
+    <script>
+      // Configuration - Get API key from backend
+      const API_CONFIG = {
+        apiKey: "{{ heygen_api_key if heygen_api_key else '' }}", // Now comes from .env file
+        serverUrl: "https://api.heygen.com",
+        avatarId: "Wayne_20240711", // Replace with your preferred avatar ID
+        voiceId: "" // Optional: specify voice ID
+      };
+
+      // Debug API key loading
+      console.log("API Key loaded:", API_CONFIG.apiKey ? "Yes" : "No");
+      if (API_CONFIG.apiKey) {
+        console.log("API Key starts with:", API_CONFIG.apiKey.substring(0, 10) + "...");
+      }
+
+      // Global variables
+      let sessionInfo = null;
+      let room = null;
+      let mediaStream = null;
+      let webSocket = null;
+      let sessionToken = null;
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let isRecording = false;
+      let isProcessing = false;
+      let micStream = null; // Keep reference to mic stream
+      window.avatarMediaReady = false; // Flag to track if avatar media is ready
+
+      // DOM Elements
+      const mediaElement = document.getElementById("mediaElement");
+      const recordingBtn = document.getElementById("recordingBtn");
+      const recordingText = document.getElementById("recordingText");
+      const transcriptText = document.getElementById("transcriptText");
+      const currentQuestion = document.getElementById("currentQuestion");
+      const systemStatus = document.getElementById("systemStatus");
+      const statusOverlay = document.getElementById("statusOverlay");
+      const testQuestionBtn = document.getElementById("testQuestionBtn");
+
+      // Update system status
+      function updateStatus(message, isError = false) {
+        systemStatus.textContent = message;
+        statusOverlay.textContent = message;
+        if (isError) {
+          systemStatus.className = "text-sm text-red-600 text-center";
+          statusOverlay.className = "absolute top-4 left-4 bg-red-600 bg-opacity-70 text-white px-3 py-1 rounded-full text-sm";
+        } else {
+          systemStatus.className = "text-sm text-gray-600 text-center";
+          statusOverlay.className = "absolute top-4 left-4 bg-black bg-opacity-70 text-white px-3 py-1 rounded-full text-sm";
+        }
+        console.log(`Status: ${message}`);
+      }
+
+      // Initialize microphone access FIRST
+      async function initializeMicrophone() {
+        try {
+          updateStatus("Requesting microphone access...");
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              sampleRate: 16000
+            }
+          });
+          updateStatus("Microphone access granted");
+          console.log("Microphone access granted");
+          return micStream;
+        } catch (error) {
+          updateStatus("Microphone access denied - please allow microphone access and refresh", true);
+          throw error;
+        }
+      }
+
+      // Get session token from HeyGen
+      async function getSessionToken() {
+        try {
+          const response = await fetch(`${API_CONFIG.serverUrl}/v1/streaming.create_token`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Api-Key": API_CONFIG.apiKey,
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error(`Failed to get session token: ${response.status}`);
+          }
+
+          const data = await response.json();
+          sessionToken = data.data.token;
+          updateStatus("Session token obtained");
+        } catch (error) {
+          updateStatus("Failed to get session token", true);
+          throw error;
+        }
+      }
+
+      // Create new HeyGen session
+      async function createHeyGenSession() {
+        try {
+          if (!sessionToken) {
+            await getSessionToken();
+          }
+
+          const response = await fetch(`${API_CONFIG.serverUrl}/v1/streaming.new`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${sessionToken}`,
+            },
+            body: JSON.stringify({
+              quality: "high",
+              avatar_name: API_CONFIG.avatarId,
+              voice: {
+                voice_id: API_CONFIG.voiceId,
+                rate: 1.0,
+              },
+              version: "v2",
+              video_encoding: "H264",
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error(`Failed to create session: ${response.status}`);
+          }
+
+          const data = await response.json();
+          sessionInfo = data.data;
+
+          // Create LiveKit Room
+          room = new LivekitClient.Room({
+            adaptiveStream: true,
+            dynacast: true,
+            videoCaptureDefaults: {
+              resolution: LivekitClient.VideoPresets.h720.resolution,
+            },
+          });
+
+          // Handle room events
+          room.on(LivekitClient.RoomEvent.DataReceived, (message) => {
+            const data = new TextDecoder().decode(message);
+            console.log("Room message:", JSON.parse(data));
+          });
+
+          // Handle media streams
+          mediaStream = new MediaStream();
+          room.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+            if (track.kind === "video" || track.kind === "audio") {
+              mediaStream.addTrack(track.mediaStreamTrack);
+              if (mediaStream.getVideoTracks().length > 0 && mediaStream.getAudioTracks().length > 0) {
+                mediaElement.srcObject = mediaStream;
+                updateStatus("Avatar media ready");
+
+                // Set a flag that avatar is fully ready
+                window.avatarMediaReady = true;
+              }
+            }
+          });
+
+          room.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track) => {
+            const mediaTrack = track.mediaStreamTrack;
+            if (mediaTrack) {
+              mediaStream.removeTrack(mediaTrack);
+            }
+          });
+
+          room.on(LivekitClient.RoomEvent.Disconnected, (reason) => {
+            updateStatus(`Avatar disconnected: ${reason}`, true);
+          });
+
+          await room.prepareConnection(sessionInfo.url, sessionInfo.access_token);
+          updateStatus("Connection prepared");
+
+        } catch (error) {
+          updateStatus("Failed to create avatar session", true);
+          throw error;
+        }
+      }
+
+      // Start HeyGen streaming session
+      async function startHeyGenSession() {
+        try {
+          const startResponse = await fetch(`${API_CONFIG.serverUrl}/v1/streaming.start`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${sessionToken}`,
+            },
+            body: JSON.stringify({
+              session_id: sessionInfo.session_id,
+            }),
+          });
+
+          if (!startResponse.ok) {
+            throw new Error(`Failed to start streaming: ${startResponse.status}`);
+          }
+
+          // Connect to LiveKit room
+          await room.connect(sessionInfo.url, sessionInfo.access_token);
+          updateStatus("Avatar connected, waiting for media...");
+
+          // Wait for avatar media to be ready AND a bit more time for full initialization
+          const waitForAvatarReady = () => {
+            return new Promise((resolve) => {
+              const checkReady = () => {
+                if (window.avatarMediaReady) {
+                  resolve();
+                } else {
+                  setTimeout(checkReady, 500); // Check every 500ms
+                }
+              };
+              checkReady();
+            });
+          };
+
+          // Wait for avatar to be fully ready
+          await waitForAvatarReady();
+          updateStatus("Avatar media ready, waiting for full initialization...");
+
+          // Wait longer for avatar to be completely ready (HeyGen can be slow)
+          setTimeout(async () => {
+            updateStatus("Avatar should be ready now. Enabling controls...");
+
+            // Enable both buttons
+            recordingBtn.disabled = false;
+            testQuestionBtn.disabled = false;
+
+            updateStatus("Ready! Use 'Say Question' button to test, then start recording");
+
+            // Auto-send first question after another delay
+            setTimeout(async () => {
+              const firstQuestion = currentQuestion.textContent;
+              if (firstQuestion && firstQuestion !== "{{ first_question }}") {
+                updateStatus("Auto-sending first question...");
+                try {
+                  await sendTextToAvatar(firstQuestion);
+                  updateStatus("First question sent! Wait for avatar to speak, then you can respond");
+                } catch (error) {
+                  updateStatus("Failed to send first question automatically. Use 'Say Question' button", true);
+                }
+              }
+            }, 2000); // Auto-send after 2 more seconds
+
+          }, 8000); // Wait 8 seconds after media is ready (increased from 3)
+
+        } catch (error) {
+          updateStatus("Failed to start avatar session", true);
+          throw error;
+        }
+      }
+
+      // Send text to HeyGen avatar (using repeat mode to avoid HeyGen LLM)
+      async function sendTextToAvatar(text) {
+        try {
+          if (!sessionInfo) {
+            throw new Error("No active avatar session");
+          }
+
+          console.log(`Attempting to send text to avatar: "${text}"`);
+          updateStatus(`Sending text to avatar: "${text.substring(0, 50)}..."`);
+
+          const response = await fetch(`${API_CONFIG.serverUrl}/v1/streaming.task`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${sessionToken}`,
+            },
+            body: JSON.stringify({
+              session_id: sessionInfo.session_id,
+              text: text,
+              task_type: "repeat" // Use repeat mode to avoid HeyGen LLM
+            }),
+          });
+
+          console.log(`HeyGen API response status: ${response.status}`);
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error(`HeyGen API error: ${response.status} - ${errorText}`);
+            throw new Error(`Failed to send text to avatar: ${response.status} - ${errorText}`);
+          }
+
+          const responseData = await response.json();
+          console.log("HeyGen API response:", responseData);
+
+          updateStatus(`Text sent successfully to avatar`);
+          console.log(`Successfully sent to avatar: ${text}`);
+
+          return responseData;
+        } catch (error) {
+          console.error("Error sending text to avatar:", error);
+          updateStatus(`Failed to send text to avatar: ${error.message}`, true);
+          throw error;
+        }
+      }
+
+      // Start recording
+      async function startRecording() {
+        try {
+          if (isRecording || isProcessing) return;
+
+          // Use existing mic stream
+          if (!micStream) {
+            micStream = await initializeMicrophone();
+          }
+
+          mediaRecorder = new MediaRecorder(micStream, {
+            mimeType: 'audio/webm;codecs=opus'
+          });
+          audioChunks = [];
+
+          mediaRecorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+              audioChunks.push(event.data);
+            }
+          };
+
+          mediaRecorder.onstop = async () => {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+            await processAudio(audioBlob);
+          };
+
+          mediaRecorder.start();
+          isRecording = true;
+
+          recordingBtn.className = recordingBtn.className.replace('bg-[#5b6570]', 'bg-red-600');
+          recordingText.textContent = "Stop Recording";
+          transcriptText.textContent = "Recording... Speak now";
+          updateStatus("Recording audio");
+
+        } catch (error) {
+          updateStatus("Failed to start recording", true);
+          console.error("Recording error:", error);
+        }
+      }
+
+      // Stop recording
+      function stopRecording() {
+        if (!isRecording) return;
+
+        mediaRecorder.stop();
+        isRecording = false;
+        isProcessing = true;
+
+        recordingBtn.className = recordingBtn.className.replace('bg-red-600', 'bg-gray-500');
+        recordingBtn.disabled = true;
+        recordingText.textContent = "Processing...";
+        transcriptText.textContent = "Processing audio, please wait...";
+        updateStatus("Processing audio");
+      }
+
+      // Process recorded audio
+      async function processAudio(audioBlob) {
+        try {
+          // Step 1: Transcribe audio using Faster Whisper
+          const formData = new FormData();
+          formData.append('audio', audioBlob, 'recording.wav');
+
+          const transcribeResponse = await fetch('/api/transcribe_audio', {
+            method: 'POST',
+            body: formData
+          });
+
+          if (!transcribeResponse.ok) {
+            const errorData = await transcribeResponse.json();
+            throw new Error(errorData.error || 'Transcription failed');
+          }
+
+          const transcribeData = await transcribeResponse.json();
+          const transcription = transcribeData.transcription;
+
+          if (!transcription || transcription.trim() === '') {
+            throw new Error('No speech detected');
+          }
+
+          transcriptText.textContent = `You said: "${transcription}"`;
+          updateStatus("Getting AI response");
+
+          // Step 2: Send transcription to Gemini for response
+          const voiceResponse = await fetch('/api/voice_response', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              response: transcription
+            })
+          });
+
+          if (!voiceResponse.ok) {
+            throw new Error('Failed to get AI response');
+          }
+
+          const voiceData = await voiceResponse.json();
+          const geminiResponse = voiceData.gemini_response;
+          const nextQuestion = voiceData.next_question;
+
+          // Step 3: Send Gemini's response to HeyGen avatar
+          await sendTextToAvatar(geminiResponse);
+
+          // Step 4: Wait a bit for the response, then send the next question
+          setTimeout(async () => {
+            await sendTextToAvatar(nextQuestion);
+            currentQuestion.textContent = nextQuestion;
+          }, 3000); // Wait 3 seconds for the response to be spoken
+
+          updateStatus("Ready for next response");
+
+        } catch (error) {
+          console.error('Audio processing error:', error);
+          updateStatus(error.message || "Failed to process audio", true);
+          transcriptText.textContent = "Error processing audio. Please try again.";
+        } finally {
+          // Re-enable recording
+          isProcessing = false;
+          recordingBtn.disabled = false;
+          recordingBtn.className = recordingBtn.className.replace('bg-gray-500', 'bg-[#5b6570]');
+          recordingText.textContent = "Start Recording";
+        }
+      }
+
+      // Toggle recording
+      function toggleRecording() {
+        if (isRecording) {
+          stopRecording();
+        } else if (!isProcessing) {
+          startRecording();
+        }
+      }
+
+      // Test sending first question manually
+      async function testSendFirstQuestion() {
+        try {
+          const firstQuestion = currentQuestion.textContent;
+          if (!firstQuestion || firstQuestion === "{{ first_question }}") {
+            updateStatus("No question to send", true);
+            return;
+          }
+
+          updateStatus("Manually sending first question...");
+          testQuestionBtn.disabled = true;
+          testQuestionBtn.textContent = "Sending...";
+
+          await sendTextToAvatar(firstQuestion);
+
+          updateStatus("Question sent successfully! Avatar should speak now");
+          testQuestionBtn.textContent = "Sent!";
+
+          // Re-enable after a delay
+          setTimeout(() => {
+            testQuestionBtn.disabled = false;
+            testQuestionBtn.textContent = "Say Question";
+          }, 3000);
+
+        } catch (error) {
+          updateStatus("Failed to send question manually", true);
+          testQuestionBtn.disabled = false;
+          testQuestionBtn.textContent = "Say Question";
+        }
+      }
+
+      // Close HeyGen session
+      async function closeHeyGenSession() {
+        try {
+          if (sessionInfo) {
+            await fetch(`${API_CONFIG.serverUrl}/v1/streaming.stop`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${sessionToken}`,
+              },
+              body: JSON.stringify({
+                session_id: sessionInfo.session_id,
+              }),
+            });
+          }
+
+          if (webSocket) {
+            webSocket.close();
+          }
+
+          if (room) {
+            room.disconnect();
+          }
+
+          if (micStream) {
+            micStream.getTracks().forEach(track => track.stop());
+          }
+
+          mediaElement.srcObject = null;
+          sessionInfo = null;
+          room = null;
+          mediaStream = null;
+          sessionToken = null;
+          micStream = null;
+
+          updateStatus("Session ended");
+
+        } catch (error) {
+          console.error("Error closing session:", error);
+        }
+      }
+
+      // End interview
+      function endInterview() {
+        if (confirm("Are you sure you want to end the interview?")) {
+          closeHeyGenSession();
+          window.location.href = '/home';
+        }
+      }
+
+      // Initialize the application
+      async function initializeApp() {
+        try {
+          // Step 1: Initialize microphone FIRST
+          updateStatus("Requesting microphone access...");
+          await initializeMicrophone();
+
+          // Step 2: Then set up avatar
+          updateStatus("Setting up avatar session...");
+          await createHeyGenSession();
+          await startHeyGenSession();
+        } catch (error) {
+          console.error("Initialization error:", error);
+          updateStatus("Failed to initialize. Please refresh and try again.", true);
+        }
+      }
+
+      // Event Listeners
+      recordingBtn.addEventListener('click', toggleRecording);
+      testQuestionBtn.addEventListener('click', testSendFirstQuestion);
+
+      // Handle page unload
+      window.addEventListener('beforeunload', () => {
+        closeHeyGenSession();
+      });
+
+      // Initialize when page loads
+      document.addEventListener('DOMContentLoaded', () => {
+        // Check if we have the required configuration
+        if (!API_CONFIG.apiKey || API_CONFIG.apiKey === "" || API_CONFIG.apiKey.trim() === "") {
+          updateStatus("HeyGen API key not found! Please add HEYGEN_API_KEY to your .env file", true);
+          console.error("Missing HeyGen API key in environment variables");
+          return;
+        }
+
+        console.log("Starting initialization with API key:", API_CONFIG.apiKey.substring(0, 10) + "...");
+        initializeApp();
+      });
+    </script>
   </body>
 </html>

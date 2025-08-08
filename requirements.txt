@@ -3,4 +3,5 @@ Flask-PyMongo
 Authlib
 python-dotenv
 PyPDF2
-google-generativeai
+google-genai
+faster-whisper
