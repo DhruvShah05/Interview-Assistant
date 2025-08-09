@@ -1,204 +1,510 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
-    <link
-      rel="stylesheet"
-      as="style"
-      onload="this.rel='stylesheet'"
-      href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
-    />
-    <title>Interview Assistant</title>
-    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  </head>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Dashboard - Intervu.ai</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .bg-gradient-mesh {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+        }
+        .bg-gradient-mesh-alt {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 10s ease infinite;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .glass-effect {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .glow-effect {
+            box-shadow: 0 0 40px rgba(99, 102, 241, 0.2);
+        }
+        .interactive-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .interactive-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+        .hero-pattern {
+            background-image:
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 1rem;
+        }
+        .session-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .session-card:hover {
+            border-left-color: #3b82f6;
+            background-color: #f8fafc;
+            transform: translateX(4px);
+        }
+        .session-card.voice {
+            border-left-color: #10b981;
+        }
+        .session-card.text {
+            border-left-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen hero-pattern">
 
-  <body>
-    <div class="relative flex min-h-screen flex-col bg-neutral-50 overflow-x-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
-      <div class="flex h-full grow flex-col">
-        <!-- Header -->
-        <header class="flex items-center justify-between border-b border-[#ecedee] px-10 py-3">
-          <div class="flex items-center gap-4 text-[#141415]">
-            <div class="size-4">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H6V17.3333V30.6667H24V44H42V30.6667V17.3333H24V4Z" fill="currentColor"></path>
-              </svg>
+<!-- Header -->
+<header class="glass-effect sticky top-0 z-40 border-b border-white/20">
+    <div class="container mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">I</span>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Intervu.ai</h1>
+                    <p class="text-sm text-gray-500">Interview Dashboard</p>
+                </div>
             </div>
-            <h2 class="text-lg font-bold">Interview Assistant</h2>
-          </div>
 
-          <div class="flex items-center gap-9">
-            <a class="text-sm font-medium text-[#141415]" href="#">Home</a>
-            <a class="text-sm font-medium text-[#141415]" href="#">About</a>
-            <a class="text-sm font-medium text-[#141415]" href="#">Contact</a>
-          </div>
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Dashboard</a>
+                <a href="#" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Analytics</a>
+                <a href="#" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Settings</a>
+            </nav>
 
-          <a href="/logout"
-            class="flex items-center justify-center h-10 px-4 rounded-full bg-[#5b6570] text-white text-sm font-bold"
-          >
-            Logout
-          </a>
-        </header>
+            <div class="flex items-center space-x-4">
+                <div class="hidden sm:flex items-center space-x-3 bg-white/80 rounded-full px-4 py-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center">
+                        <span class="text-white font-semibold text-sm">{{ session['user']['name'][0] if session['user']['name'] else 'U' }}</span>
+                    </div>
+                    <span class="text-gray-700 font-medium">{{ session['user']['name'] if session['user']['name'] else session['user']['email'] }}</span>
+                </div>
+                <a href="/logout" class="bg-gradient-to-r from-red-500 to-pink-600 text-white font-semibold px-6 py-2 rounded-full hover:from-red-600 hover:to-pink-700 transform hover:scale-105 transition-all duration-200">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
 
-        <!-- Form Section -->
-        <div class="flex flex-1 justify-center py-10 px-6 gap-6">
-          <!-- Interview Mode Selection -->
-          <div class="w-full max-w-[640px] space-y-6">
-            <div class="text-center mb-8">
-              <h2 class="text-[28px] font-bold mb-3">Choose Your Interview Mode</h2>
-              <p class="text-base text-gray-600">Select between text-based or voice interview with AI avatar</p>
+<main class="container mx-auto px-6 py-8">
+    <!-- Welcome Section -->
+    <div class="mb-12 text-center">
+        <h2 class="text-4xl lg:text-5xl font-bold text-gray-800 mb-4">
+            Welcome back, <span class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">{{ session['user']['name'].split()[0] if session['user']['name'] else 'User' }}</span>!
+        </h2>
+        <p class="text-xl text-gray-600">Ready to conduct your next AI-powered interview?</p>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-8">
+        <!-- Main Content - Interview Forms -->
+        <div class="lg:col-span-2 space-y-8">
+
+            <!-- Demo Video Section -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 interactive-card">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-600 rounded-2xl flex items-center justify-center">
+                        <span class="material-icons text-white text-2xl">play_circle</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800">Watch How It Works</h3>
+                        <p class="text-gray-600">See Intervu.ai in action with our comprehensive demo</p>
+                    </div>
+                </div>
+
+                <div class="video-container glow-effect">
+                    <!-- Replace YOUTUBE_VIDEO_ID with your actual YouTube video ID -->
+                    <iframe
+                        src="https://www.youtube.com/embed/YOUTUBE_VIDEO_ID"
+                        title="Intervu.ai Demo Video"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen>
+                    </iframe>
+                    <!-- Fallback placeholder if no video -->
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-white" style="display: none;">
+                        <div class="text-center">
+                            <span class="material-icons text-6xl mb-4 opacity-80">play_circle</span>
+                            <p class="text-xl font-semibold">Demo Video Coming Soon</p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Text Interview Form -->
-            <div class="bg-white rounded-xl shadow-sm border border-[#ecedee] p-6">
-              <form method="POST" action="/upload_resume" enctype="multipart/form-data">
-                <div class="flex items-center gap-3 mb-4">
-                  <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.954 9.954 0 01-5.516-1.677l-3.428 1.142a.5.5 0 01-.637-.637l1.142-3.428A9.954 9.954 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
-                    </svg>
-                  </div>
-                  <h3 class="text-xl font-semibold text-[#141415]">Text-Based Interview</h3>
-                </div>
+            <div class="bg-white rounded-2xl shadow-lg p-8 interactive-card border border-blue-100">
+                <form method="POST" action="/upload_resume" enctype="multipart/form-data">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl flex items-center justify-center floating-animation">
+                            <span class="material-icons text-white text-2xl">chat</span>
+                        </div>
+                        <div>
+                            <h3 class="text-3xl font-bold text-gray-800">Text-Based Interview</h3>
+                            <p class="text-gray-600">Traditional chat-based interview with detailed AI feedback and analysis</p>
+                        </div>
+                    </div>
 
-                <p class="text-sm text-gray-600 mb-4">Traditional chat-based interview with detailed feedback and analysis</p>
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                <span class="flex items-center space-x-2">
+                                    <span class="material-icons text-blue-600">description</span>
+                                    <span>Upload Resume</span>
+                                </span>
+                            </label>
+                            <input
+                                type="file"
+                                name="resume"
+                                accept=".pdf,.doc,.docx,.txt"
+                                required
+                                class="w-full rounded-xl border-2 border-gray-200 bg-gray-50 h-14 px-4 text-sm file:mr-4 file:py-3 file:px-6 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
+                            />
+                            <p class="text-xs text-gray-500 mt-2">Supported formats: PDF, DOC, DOCX, TXT</p>
+                        </div>
 
-                <div class="space-y-4">
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload Resume (PDF/DOC)</label>
-                    <input
-                      type="file"
-                      name="resume"
-                      accept=".pdf,.doc,.docx,.txt"
-                      required
-                      class="w-full rounded-lg border border-[#dadbdd] bg-neutral-50 h-12 px-3 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                    />
-                  </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                <span class="flex items-center space-x-2">
+                                    <span class="material-icons text-blue-600">psychology</span>
+                                    <span>Your Specialties & Goals</span>
+                                </span>
+                            </label>
+                            <textarea
+                                name="specialties"
+                                placeholder="Tell us about your skills, experience, career goals, or specific areas you'd like to focus on..."
+                                class="w-full rounded-xl border-2 border-gray-200 bg-gray-50 h-14 p-4 text-sm resize-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
+                                rows="3"
+                            ></textarea>
+                        </div>
+                    </div>
 
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Enter Your Specialties</label>
-                    <textarea
-                      name="specialties"
-                      placeholder="Skills, experience, goals, etc."
-                      class="w-full rounded-lg border border-[#dadbdd] bg-neutral-50 min-h-24 p-3 text-sm resize-none"
-                    ></textarea>
-                  </div>
-
-                  <div class="flex justify-end">
-                    <button
-                      type="submit"
-                      class="flex items-center gap-2 h-10 px-6 rounded-full bg-[#141415] text-white text-sm font-bold hover:bg-gray-800 transition-colors"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.954 9.954 0 01-5.516-1.677l-3.428 1.142a.5.5 0 01-.637-.637l1.142-3.428A9.954 9.954 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
-                      </svg>
-                      Start Text Interview
-                    </button>
-                  </div>
-                </div>
-              </form>
+                    <div class="flex justify-end">
+                        <button
+                            type="submit"
+                            class="flex items-center space-x-3 px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold text-lg rounded-xl hover:from-blue-700 hover:to-cyan-700 transform hover:scale-105 transition-all duration-200 glow-effect"
+                        >
+                            <span class="material-icons">chat</span>
+                            <span>Start Text Interview</span>
+                        </button>
+                    </div>
+                </form>
             </div>
 
             <!-- Voice Interview Form -->
-            <div class="bg-white rounded-xl shadow-sm border border-[#ecedee] p-6">
-              <form method="POST" action="/upload_resume_voice" enctype="multipart/form-data">
-                <div class="flex items-center gap-3 mb-4">
-                  <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
-                    </svg>
-                  </div>
-                  <h3 class="text-xl font-semibold text-[#141415]">Voice Interview with AI Avatar</h3>
-                  <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded">NEW</span>
-                </div>
-
-                <p class="text-sm text-gray-600 mb-4">Interactive voice interview with realistic AI avatar - speak naturally and get real-time responses</p>
-
-                <div class="space-y-4">
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload Resume (PDF/DOC)</label>
-                    <input
-                      type="file"
-                      name="resume"
-                      accept=".pdf,.doc,.docx,.txt"
-                      required
-                      class="w-full rounded-lg border border-[#dadbdd] bg-neutral-50 h-12 px-3 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
-                    />
-                  </div>
-
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Enter Your Specialties</label>
-                    <textarea
-                      name="specialties"
-                      placeholder="Skills, experience, goals, etc."
-                      class="w-full rounded-lg border border-[#dadbdd] bg-neutral-50 min-h-24 p-3 text-sm resize-none"
-                    ></textarea>
-                  </div>
-
-                  <div class="flex justify-end">
-                    <button
-                      type="submit"
-                      class="flex items-center gap-2 h-10 px-6 rounded-full bg-green-600 text-white text-sm font-bold hover:bg-green-700 transition-colors"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
-                      </svg>
-                      Start Voice Interview
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <!-- Recent Sessions and Side Content -->
-          <div class="hidden md:flex w-[360px] flex-col">
-            <!-- Recent Sessions -->
-            {% if recent_sessions %}
-            <div class="bg-white rounded-xl shadow-sm border border-[#ecedee] p-6 mb-6">
-              <h3 class="text-lg font-semibold text-[#141415] mb-4">Recent Interviews</h3>
-              <div class="space-y-3">
-                {% for session in recent_sessions %}
-                <div class="flex items-center justify-between p-3 bg-[#f8f9fa] rounded-lg hover:bg-[#ecedee] transition-colors cursor-pointer" onclick="window.location.href='/chat/{{ session._id }}'">
-                  <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 mb-1">
-                      {% if session.get('interview_type') == 'voice' %}
-                      <div class="w-2 h-2 bg-green-500 rounded-full" title="Voice Interview"></div>
-                      {% else %}
-                      <div class="w-2 h-2 bg-blue-500 rounded-full" title="Text Interview"></div>
-                      {% endif %}
-                      <p class="text-sm font-medium text-[#141415] truncate">{{ session.title }}</p>
+            <div class="bg-white rounded-2xl shadow-lg p-8 interactive-card border border-green-100">
+                <form method="POST" action="/upload_resume_voice" enctype="multipart/form-data">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center floating-animation" style="animation-delay: -1s;">
+                            <span class="material-icons text-white text-2xl">mic</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-3 mb-2">
+                                <h3 class="text-3xl font-bold text-gray-800">Voice Interview with AI Avatar</h3>
+                                <span class="bg-gradient-to-r from-green-400 to-emerald-500 text-white text-sm font-bold px-3 py-1 rounded-full animate-pulse">NEW</span>
+                            </div>
+                            <p class="text-gray-600">Interactive voice interview with realistic AI avatar - speak naturally and get real-time responses</p>
+                        </div>
                     </div>
-                    <p class="text-xs text-[#6e7377]">{{ session.updated_at.strftime('%b %d, %Y') }}</p>
-                    <p class="text-xs text-[#6e7377]">{{ session.chat_history|length }} questions answered</p>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    {% if session.chat_history|length > 0 %}
-                    <a href="/interview_summary/{{ session._id }}" class="text-blue-600 hover:text-blue-800" onclick="event.stopPropagation();" title="View Summary">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                      </svg>
-                    </a>
-                    {% endif %}
-                    <svg class="w-4 h-4 text-[#6e7377]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                    </svg>
-                  </div>
+
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                <span class="flex items-center space-x-2">
+                                    <span class="material-icons text-green-600">description</span>
+                                    <span>Upload Resume</span>
+                                </span>
+                            </label>
+                            <input
+                                type="file"
+                                name="resume"
+                                accept=".pdf,.doc,.docx,.txt"
+                                required
+                                class="w-full rounded-xl border-2 border-gray-200 bg-gray-50 h-14 px-4 text-sm file:mr-4 file:py-3 file:px-6 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100 focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all"
+                            />
+                            <p class="text-xs text-gray-500 mt-2">Supported formats: PDF, DOC, DOCX, TXT</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                <span class="flex items-center space-x-2">
+                                    <span class="material-icons text-green-600">psychology</span>
+                                    <span>Your Specialties & Goals</span>
+                                </span>
+                            </label>
+                            <textarea
+                                name="specialties"
+                                placeholder="Tell us about your skills, experience, career goals, or specific areas you'd like to focus on..."
+                                class="w-full rounded-xl border-2 border-gray-200 bg-gray-50 h-14 p-4 text-sm resize-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all"
+                                rows="3"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button
+                            type="submit"
+                            class="flex items-center space-x-3 px-8 py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold text-lg rounded-xl hover:from-green-700 hover:to-emerald-700 transform hover:scale-105 transition-all duration-200 glow-effect"
+                        >
+                            <span class="material-icons">mic</span>
+                            <span>Start Voice Interview</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-8">
+            <!-- Recent Interviews -->
+            {% if recent_sessions %}
+            <div class="bg-white rounded-2xl shadow-lg p-6 interactive-card">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center">
+                        <span class="material-icons text-white">history</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Recent Interviews</h3>
                 </div>
-                {% endfor %}
-              </div>
+
+                <div class="space-y-3 max-h-96 overflow-y-auto">
+                    {% for session in recent_sessions %}
+                    <div class="session-card {% if session.get('interview_type') == 'voice' %}voice{% else %}text{% endif %} p-4 rounded-xl cursor-pointer transition-all duration-200"
+                         onclick="window.location.href='/chat/{{ session._id }}'">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    {% if session.get('interview_type') == 'voice' %}
+                                    <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                                    <span class="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">VOICE</span>
+                                    {% else %}
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+                                    <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">TEXT</span>
+                                    {% endif %}
+                                </div>
+                                <h4 class="font-semibold text-gray-800 truncate">{{ session.title }}</h4>
+                                <p class="text-sm text-gray-500">{{ session.updated_at.strftime('%b %d, %Y at %I:%M %p') }}</p>
+                                <div class="flex items-center space-x-1 mt-2">
+                                    <span class="material-icons text-gray-400 text-sm">question_answer</span>
+                                    <span class="text-xs text-gray-500">{{ session.chat_history|length }} questions answered</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col space-y-2">
+                                {% if session.chat_history|length > 0 %}
+                                <a href="/interview_summary/{{ session._id }}"
+                                   class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50 transition-colors"
+                                   onclick="event.stopPropagation();"
+                                   title="View Summary">
+                                    <span class="material-icons text-lg">summarize</span>
+                                </a>
+                                {% endif %}
+                                <span class="material-icons text-gray-400">chevron_right</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <a href="/new_chat" class="flex items-center justify-center space-x-2 w-full py-3 text-blue-600 hover:text-blue-700 font-semibold rounded-xl hover:bg-blue-50 transition-colors">
+                        <span class="material-icons">add_circle</span>
+                        <span>Start New Interview</span>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 text-center interactive-card">
+                <div class="w-16 h-16 bg-gradient-to-br from-gray-400 to-gray-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <span class="material-icons text-white text-2xl">history</span>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">No Interviews Yet</h3>
+                <p class="text-gray-600 mb-4">Start your first AI-powered interview to see your history here.</p>
             </div>
             {% endif %}
 
-            <!-- Side Image -->
-            <div class="w-full bg-neutral-50 p-4">
-              <div class="w-full aspect-[2/3] rounded-xl bg-cover bg-center"
-                style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDjZY1fJKRN8JRh6EanOf-bbQDAUk6Bja3idtTNGnjSendR5TkG-RRvpXRf2y2CJUFlE6zv5vH2ln6msUMrbtLuXOuZdN0xpMcn4sJ96OWM7-PliP3GL-iDDt2X5OyN2HRF_VWfxABfjCRdUobh3s-3eBbyNu4K_iGchIbzVCkmFwQdSyJQJ3xo1tch-lJNWGnIB4gE8Q9kHtUl_3BFTFDS-cEYNA439he8k1htoZEy17k_W2dEhQdeMj2ccUDBXBYjBldVbPV5daG8");'>
-              </div>
+            <!-- Quick Stats -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 interactive-card">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center space-x-2">
+                    <span class="material-icons text-purple-600">analytics</span>
+                    <span>Your Stats</span>
+                </h3>
+
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-blue-50 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                                <span class="material-icons text-white text-sm">quiz</span>
+                            </div>
+                            <span class="font-medium text-gray-700">Total Interviews</span>
+                        </div>
+                        <span class="font-bold text-blue-600">{{ recent_sessions|length if recent_sessions else 0 }}</span>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 bg-green-50 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                                <span class="material-icons text-white text-sm">mic</span>
+                            </div>
+                            <span class="font-medium text-gray-700">Voice Interviews</span>
+                        </div>
+                        <span class="font-bold text-green-600">
+                            {{ recent_sessions|selectattr('interview_type', 'equalto', 'voice')|list|length if recent_sessions else 0 }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 bg-purple-50 rounded-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
+                                <span class="material-icons text-white text-sm">chat</span>
+                            </div>
+                            <span class="font-medium text-gray-700">Text Interviews</span>
+                        </div>
+                        <span class="font-bold text-purple-600">
+                            {{ (recent_sessions|length - recent_sessions|selectattr('interview_type', 'equalto', 'voice')|list|length) if recent_sessions else 0 }}
+                        </span>
+                    </div>
+                </div>
             </div>
-          </div>
+
+            <!-- Tips Card -->
+            <div class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl shadow-lg p-6 border border-yellow-200 interactive-card">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
+                        <span class="material-icons text-white">lightbulb</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800">Pro Tips</h3>
+                </div>
+                <ul class="space-y-2 text-sm text-gray-700">
+                    <li class="flex items-start space-x-2">
+                        <span class="material-icons text-yellow-600 text-sm mt-0.5">check_circle</span>
+                        <span>Upload a detailed resume for better question personalization</span>
+                    </li>
+                    <li class="flex items-start space-x-2">
+                        <span class="material-icons text-yellow-600 text-sm mt-0.5">check_circle</span>
+                        <span>Try voice interviews for a more natural conversation flow</span>
+                    </li>
+                    <li class="flex items-start space-x-2">
+                        <span class="material-icons text-yellow-600 text-sm mt-0.5">check_circle</span>
+                        <span>Review your interview summaries to track improvement</span>
+                    </li>
+                </ul>
+            </div>
         </div>
-      </div>
     </div>
-  </body>
+</main>
+
+<!-- Floating Background Elements -->
+<div class="fixed top-20 left-10 w-32 h-32 bg-gradient-mesh rounded-full floating-animation opacity-20 -z-10"></div>
+<div class="fixed bottom-20 right-10 w-24 h-24 bg-gradient-mesh-alt rounded-full floating-animation opacity-20 -z-10" style="animation-delay: -2s;"></div>
+<div class="fixed top-1/2 left-1/4 w-16 h-16 bg-blue-400 rounded-full floating-animation opacity-10 -z-10" style="animation-delay: -4s;"></div>
+
+<script>
+    // Add loading states to forms
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <span class="material-icons animate-spin">refresh</span>
+                <span>Processing...</span>
+            `;
+
+            // Re-enable after a delay (form will redirect anyway)
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }, 3000);
+        });
+    });
+
+    // Add file upload preview
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+        input.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const label = this.closest('div').querySelector('label');
+                const originalText = label.innerHTML;
+                label.innerHTML = `
+                    <span class="flex items-center space-x-2 text-green-600">
+                        <span class="material-icons">check_circle</span>
+                        <span>File Selected: ${file.name}</span>
+                    </span>
+                `;
+
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    label.innerHTML = originalText;
+                }, 3000);
+            }
+        });
+    });
+
+    // Add smooth scrolling for any internal links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // YouTube video error handling
+    window.addEventListener('load', function() {
+        const iframe = document.querySelector('iframe');
+        if (iframe) {
+            iframe.addEventListener('error', function() {
+                // Show fallback placeholder if video fails to load
+                const placeholder = iframe.nextElementSibling;
+                if (placeholder) {
+                    placeholder.style.display = 'flex';
+                    iframe.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>
+
+</body>
 </html>

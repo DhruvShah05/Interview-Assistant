@@ -3,7 +3,7 @@ from flask import Flask, render_template, request, redirect, session, url_for, j
 from flask_pymongo import PyMongo
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
-from auth import auth_bp, init_oauth
+from auth import auth_bp, init_oauth, init_mail
 from gemini_utils import generate_next_question, analyze_response, generate_interview_summary, generate_voice_response
 from cv_parser import parse_cv
 import json
@@ -24,7 +24,6 @@ app.config["MONGO_URI"] = "mongodb://localhost:27017/Interview_Assistant"
 # Initialize Whisper model (you can use different model sizes)
 whisper_model = WhisperModel(model_size_or_path="base.en") # or "small", "medium", "large"
 
-
 # Custom template filter for newlines to <br> tags
 @app.template_filter('nl2br')
 def nl2br_filter(text):
@@ -35,21 +34,27 @@ def nl2br_filter(text):
     text = text.replace('\r\n', '<br>').replace('\n', '<br>').replace('\r', '<br>')
     return text
 
-
 mongo = PyMongo(app)
 init_oauth(app)
+init_mail(app)  # Initialize email functionality
 app.register_blueprint(auth_bp)
-
 
 @app.route("/")
 def index():
-    return render_template("login.html")
+    # Show the new landing page instead of login
+    return render_template("landing.html")
 
+@app.route("/login")
+def login():
+    # If user is already logged in, redirect to home
+    if "user" in session:
+        return redirect("/home")
+    return render_template("login.html")
 
 @app.route("/home")
 def home():
     if "user" not in session:
-        return redirect("/")
+        return redirect("/login")
 
     # Get recent chat sessions for display
     recent_sessions = list(mongo.db.ChatSessions.find(
@@ -63,7 +68,13 @@ def home():
 
     return render_template("home.html", user=session["user"], recent_sessions=recent_sessions)
 
-
+@app.route("/api/auth-check")
+def auth_check():
+    """API endpoint to check if user is authenticated"""
+    if "user" in session:
+        return {"authenticated": True, "user": session["user"]}
+    else:
+        return {"authenticated": False}, 401
 @app.route("/upload_resume", methods=["POST"])
 def upload_resume():
     if "user" not in session:
@@ -107,7 +118,6 @@ def upload_resume():
     except Exception as e:
         print(f"ERROR in upload_resume: {e}")
         return redirect("/home?error=upload_failed")
-
 
 @app.route("/upload_resume_voice", methods=["POST"])
 def upload_resume_voice():
@@ -154,11 +164,6 @@ def upload_resume_voice():
     except Exception as e:
         print(f"ERROR in upload_resume_voice: {e}")
         return redirect("/home?error=upload_failed")
-
-
-# Add this to your app.py
-
-# Replace your existing @app.route("/avatar") function with this:
 
 @app.route("/avatar")
 def avatar():
@@ -302,7 +307,6 @@ def voice_response():
     except Exception as e:
         print(f"ERROR in voice_response: {e}")
         return {"error": "Failed to generate response"}, 500
-
 
 @app.route("/chat")
 @app.route("/chat/<session_id>")

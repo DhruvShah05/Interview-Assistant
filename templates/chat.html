@@ -1,103 +1,212 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
     <link
       rel="stylesheet"
       as="style"
       onload="this.rel='stylesheet'"
-      href="https://fonts.googleapis.com/css2?display=swap&family=Inter:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
     />
-    <title>Interview Chat</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+
+    <title>Intervu.ai Chat</title>
     <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .glass-effect {
+        backdrop-filter: blur(20px);
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .floating-animation {
+        animation: float 6s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-4px); }
+      }
+      .glow-effect {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+      }
+      .hero-pattern {
+        background-image:
+          radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.08) 0%, transparent 50%),
+          radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.08) 0%, transparent 50%),
+          radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.08) 0%, transparent 50%);
+      }
+      .message-animation {
+        animation: slideInUp 0.3s ease-out;
+      }
+      @keyframes slideInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .progress-glow {
+        background: linear-gradient(90deg, #3b82f6, #6366f1, #8b5cf6);
+        background-size: 200% 100%;
+        animation: shimmer 2s linear infinite;
+      }
+      @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+      }
+      .interactive-card {
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .interactive-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+      .chat-input:focus {
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+      .feedback-item {
+        animation: fadeInSlide 0.4s ease-out;
+      }
+      @keyframes fadeInSlide {
+        from {
+          opacity: 0;
+          transform: translateX(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+    </style>
   </head>
-
-  <body>
-    <div class="relative flex min-h-screen bg-neutral-50 overflow-x-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
-
-      <!-- Sidebar -->
-      <div class="w-64 bg-[#2c2c2c] text-white flex flex-col h-screen fixed left-0 top-0 z-10">
-        <!-- Sidebar Header -->
-        <div class="p-4 border-b border-gray-600">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="size-6">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H6V17.3333V30.6667H24V44H42V30.6667V17.3333H24V4Z" fill="currentColor"></path>
-              </svg>
+  <body class="h-screen overflow-hidden bg-gradient-to-br from-gray-50 to-blue-50 hero-pattern">
+    <div class="relative flex h-full flex-col group/design-root">
+      <div class="layout-container flex h-full flex-col">
+        <!-- Enhanced Header -->
+        <header class="glass-effect sticky top-0 z-40 border-b border-white/20 flex-shrink-0">
+          <div class="flex items-center justify-between px-6 lg:px-10 py-4">
+            <div class="flex items-center gap-4 text-gray-800">
+              <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center floating-animation">
+                <span class="text-white font-bold text-lg">I</span>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Intervu.ai</h2>
+                <p class="text-sm text-gray-500">Interview in Progress</p>
+              </div>
             </div>
-            <h2 class="text-lg font-bold">Interview Assistant</h2>
-          </div>
 
-          <!-- New Chat Button -->
-          <a href="/new_chat" class="flex items-center gap-2 w-full bg-gray-700 hover:bg-gray-600 rounded-lg px-3 py-2 text-sm font-medium transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            New Chat
-          </a>
-        </div>
-
-        <!-- Chat History -->
-        <div class="flex-1 overflow-y-auto p-4">
-          <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Recent Chats</h3>
-          <div id="chat-sessions-list" class="space-y-2">
-            <!-- Chat sessions will be loaded here via JavaScript -->
-          </div>
-        </div>
-
-        <!-- User Info -->
-        <div class="p-4 border-t border-gray-600">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-sm font-bold">
-              {{ session['user']['name'][0] if session.get('user', {}).get('name') else 'U' }}
+            <div class="flex items-center gap-6">
+              <a href="/home" class="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors px-4 py-2 rounded-lg hover:bg-white/50">
+                Back to Home
+              </a>
+              <a href="/logout" class="flex items-center justify-center px-6 py-2 bg-gradient-to-r from-red-500 to-pink-600 text-white text-sm font-semibold rounded-full hover:from-red-600 hover:to-pink-700 transform hover:scale-105 transition-all duration-200">
+                <span class="truncate">Logout</span>
+              </a>
             </div>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium truncate">{{ session['user']['name'] if session.get('user', {}).get('name') else 'User' }}</p>
-              <p class="text-xs text-gray-400">Free plan</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Content -->
-      <div class="flex-1 ml-64 flex flex-col h-screen">
-        <!-- Header -->
-        <header class="flex items-center justify-between border-b border-[#ecedee] px-6 py-3 bg-white">
-          <div class="flex items-center gap-4 text-[#141415]">
-            <h2 class="text-lg font-bold">Software Engineering Interview</h2>
-          </div>
-          <div class="flex items-center gap-6">
-            <a class="text-sm font-medium text-[#141415]" href="/home">Back</a>
-            <a href="/logout" class="text-sm font-bold bg-[#5b6570] text-white px-4 py-2 rounded-full">Logout</a>
           </div>
         </header>
 
-        <!-- Chat Section -->
-        <div class="flex-1 flex flex-col overflow-hidden">
-          <div class="flex-1 overflow-y-auto p-6" id="chat-container">
-            <!-- Chat messages will be dynamically injected by JS -->
+        <!-- Main content area with fixed height and flex layout -->
+        <div class="flex flex-1 gap-6 px-6 overflow-hidden">
+          <!-- Chat section with proper height constraints -->
+          <div class="layout-content-container flex flex-col max-w-[920px] flex-1 overflow-hidden">
+            <!-- Chat messages container with independent scrolling -->
+            <div id="chat-container" class="flex-1 overflow-y-auto py-6 space-y-4">
+              <!-- Chat messages will be dynamically injected here -->
+            </div>
+
+            <!-- Fixed input area -->
+            <div class="flex-shrink-0 bg-white/80 backdrop-blur-sm border-t border-white/30 rounded-t-2xl p-6">
+              <div class="flex items-center gap-4">
+                <div
+                  class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-12 shrink-0 ring-2 ring-blue-200"
+                  style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBLsGfjho2EDJo127wKz0okKLi4W23i20SvcYOMYLH03To4t_X-2N0BbQIN944D7uPp-VVAiZge0aTMYfviFMn1qnInDbNrkkP2mJgjLGj9TZiyaMnyzdGK3oE3rT6IGgNOUnbztTFemAtj-cqcnNFCahvE2toDDC3f1AX4_BkHm1y7mzJOmYrWkzBXqP7uYpEC4qNTBobGGg64xyMiG1ptQA4zWP4WlX7-P8T2wtrnLUFjdEDa3SArbAelXcuB-76blt4I15wGAmN1");'
+                ></div>
+
+                <form method="POST" action="/send_response" id="answer-form" class="flex flex-1 items-center gap-3">
+                  <div class="flex-1">
+                    <input
+                      name="answer"
+                      required
+                      placeholder="Type your answer here..."
+                      class="chat-input w-full resize-none overflow-hidden rounded-xl text-gray-800 focus:outline-none focus:ring-0 border-2 border-gray-200 bg-white focus:border-blue-400 h-14 placeholder:text-gray-400 px-6 text-base font-normal leading-normal transition-all duration-200"
+                      value=""
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="flex items-center justify-center h-14 px-8 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 glow-effect"
+                  >
+                    <span class="material-icons mr-2">send</span>
+                    <span class="hidden sm:block">Send</span>
+                  </button>
+                </form>
+              </div>
+            </div>
           </div>
 
-          <!-- Answer form -->
-          <div class="border-t border-[#ecedee] p-4 bg-white">
-            <form method="POST" action="/send_response" id="answer-form" class="flex items-center gap-3">
-              <div class="flex items-center w-full rounded-xl bg-[#ecedee]">
-                <input
-                  name="answer"
-                  required
-                  placeholder="Type your answer here..."
-                  class="form-input w-full border-none bg-[#ecedee] rounded-l-xl h-12 px-4 text-base placeholder:text-[#6e7377] text-[#141415] focus:outline-none"
-                />
+          <!-- Enhanced sidebar with proper height management -->
+          <div class="layout-content-container flex flex-col w-[380px] flex-shrink-0 overflow-hidden">
+            <div class="bg-white rounded-2xl shadow-lg h-full flex flex-col overflow-hidden">
+              <!-- Progress Section -->
+              <div class="p-6 border-b border-gray-100 flex-shrink-0">
+                <div class="flex items-center space-x-3 mb-4">
+                  <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                    <span class="material-icons text-white text-lg">trending_up</span>
+                  </div>
+                  <h2 class="text-xl font-bold text-gray-800">Interview Progress</h2>
+                </div>
+
+                <div class="space-y-3">
+                  <div class="flex justify-between items-center">
+                    <p class="text-gray-600 font-medium">Overall Progress</p>
+                    <p class="text-sm font-semibold text-blue-600" id="progress-text">0%</p>
+                  </div>
+                  <div class="h-3 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full progress-glow rounded-full transition-all duration-500" id="progress-bar" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Feedback Section -->
+              <div class="flex-1 overflow-hidden flex flex-col">
+                <div class="p-6 pb-4 flex-shrink-0">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                      <span class="material-icons text-white text-lg">feedback</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800">Real-time Feedback</h2>
+                  </div>
+                </div>
+
+                <div id="feedback-container" class="flex-1 overflow-y-auto px-6 pb-6">
+                  <!-- Feedback items will be dynamically added here -->
+                  <div class="text-center text-gray-400 py-8">
+                    <span class="material-icons text-4xl mb-3 opacity-50">psychology</span>
+                    <p class="text-sm">AI feedback will appear here as you progress through the interview</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- End Interview Button -->
+              <div class="p-6 border-t border-gray-100 flex-shrink-0">
                 <button
-                  type="submit"
-                  class="h-8 px-4 text-sm font-medium text-white bg-[#5b6570] rounded-full ml-2 mr-2"
+                  onclick="endInterview()"
+                  class="w-full flex items-center justify-center space-x-2 py-3 bg-gradient-to-r from-red-500 to-pink-600 text-white font-semibold rounded-xl hover:from-red-600 hover:to-pink-700 transform hover:scale-105 transition-all duration-200"
                 >
-                  Send
+                  <span class="material-icons text-lg">stop</span>
+                  <span>End Interview</span>
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       </div>
@@ -108,6 +217,8 @@
       // Global variables
       window.currentSessionId = {{ session_id|tojson|safe if session_id else 'null' }};
       window.firstQuestion = {{ (session["questions"][-1]|tojson|safe) if session.get("questions") else 'null' }};
+      window.questionCount = 0;
+      window.totalQuestions = 10; // Estimated total questions
 
       // Helper function to safely create text content
       function createSafeTextElement(tag, className, text) {
@@ -124,111 +235,51 @@
         return div.innerHTML;
       }
 
-      // Load chat sessions for sidebar
-      async function loadChatSessions() {
-        try {
-          const response = await fetch('/api/chat_sessions');
-          const data = await response.json();
+      // Update progress bar
+      function updateProgress() {
+        const progress = Math.min((window.questionCount / window.totalQuestions) * 100, 100);
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
 
-          const sessionsList = document.getElementById('chat-sessions-list');
-          sessionsList.innerHTML = '';
-
-          if (data.sessions && data.sessions.length > 0) {
-            data.sessions.forEach(session => {
-              const sessionElement = document.createElement('div');
-              const isActive = session._id === window.currentSessionId;
-
-              sessionElement.className = `p-3 rounded-lg cursor-pointer transition-colors ${
-                isActive ? 'bg-gray-700' : 'hover:bg-gray-700'
-              }`;
-
-              const date = new Date(session.updated_at).toLocaleDateString();
-              const time = new Date(session.updated_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-
-              sessionElement.innerHTML = `
-                <div class="flex items-center justify-between group">
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium truncate">${escapeHtml(session.title)}</p>
-                    <p class="text-xs text-gray-400">${date} ${time}</p>
-                  </div>
-                  <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onclick="viewSummary('${session._id}', event)" class="p-1 text-gray-400 hover:text-blue-400 transition-colors" title="View Summary">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14,2 14,8 20,8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                        <polyline points="10,9 9,9 8,9"></polyline>
-                      </svg>
-                    </button>
-                    <button onclick="deleteSession('${session._id}', event)" class="p-1 text-gray-400 hover:text-red-400 transition-colors" title="Delete Chat">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="3,6 5,6 21,6"></polyline>
-                        <path d="m19,6v14a2,2 0 0,1-2,2H7a2,2 0 0,1-2,-2V6m3,0V4a2,2 0 0,1,2-2h4a2,2 0 0,1,2,2v2"></path>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              `;
-
-              sessionElement.addEventListener('click', (e) => {
-                if (!e.target.closest('button')) {
-                  loadChatSession(session._id);
-                }
-              });
-
-              sessionsList.appendChild(sessionElement);
-            });
-          } else {
-            sessionsList.innerHTML = '<p class="text-sm text-gray-400">No chat history yet</p>';
-          }
-        } catch (error) {
-          console.error('Error loading chat sessions:', error);
-        }
+        progressBar.style.width = progress + '%';
+        progressText.textContent = Math.round(progress) + '%';
       }
 
-      // Load specific chat session
-      async function loadChatSession(sessionId) {
-        try {
-          window.location.href = `/chat/${sessionId}`;
-        } catch (error) {
-          console.error('Error loading chat session:', error);
-        }
+      // Display latest feedback in sidebar
+      function displayLatestFeedback(feedback) {
+        const feedbackContainer = document.getElementById('feedback-container');
+
+        // Clear previous feedback
+        feedbackContainer.innerHTML = '';
+
+        // Create a feedback item showing the actual feedback content
+        const feedbackItem = document.createElement('div');
+        feedbackItem.className = 'feedback-item bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-xl border border-blue-100';
+
+        const title = document.createElement('div');
+        title.className = 'flex items-center space-x-2 mb-3';
+        title.innerHTML = `
+          <div class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+            <span class="material-icons text-white text-sm">psychology</span>
+          </div>
+          <span class="text-gray-800 font-semibold">AI Feedback</span>
+        `;
+
+        const content = document.createElement('p');
+        content.className = 'text-gray-600 text-sm leading-relaxed';
+        content.textContent = feedback;
+
+        feedbackItem.appendChild(title);
+        feedbackItem.appendChild(content);
+        feedbackContainer.appendChild(feedbackItem);
       }
 
-      // View interview summary
-      function viewSummary(sessionId, event) {
-        event.stopPropagation();
-        window.open(`/interview_summary/${sessionId}`, '_blank');
-      }
-
-      // Delete chat session
-      async function deleteSession(sessionId, event) {
-        event.stopPropagation();
-
-        if (!confirm('Are you sure you want to delete this chat?')) {
-          return;
-        }
-
-        try {
-          const response = await fetch(`/delete_session/${sessionId}`, {
-            method: 'DELETE'
-          });
-
-          if (response.ok) {
-            loadChatSessions(); // Reload the sessions list
-
-            // If we deleted the current session, redirect to home
-            if (sessionId === window.currentSessionId) {
-              window.location.href = '/home';
-            }
-          } else {
-            alert('Error deleting chat session');
-          }
-        } catch (error) {
-          console.error('Error deleting session:', error);
-          alert('Error deleting chat session');
-        }
+      // Auto scroll chat to bottom
+      function scrollChatToBottom() {
+        const chatContainer = document.getElementById('chat-container');
+        setTimeout(() => {
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        }, 100);
       }
 
       // Load chat history for current session
@@ -251,25 +302,27 @@
               // Add user answer
               addUserMessage(turn.answer);
 
-              // Add feedback (if not the last turn)
+              // Add feedback to sidebar only (not in chat)
               if (turn.feedback) {
-                addAIMessage(turn.feedback);
+                displayLatestFeedback(turn.feedback);
               }
             });
+
+            // Update question count and progress
+            window.questionCount = data.chat_history.length;
+            updateProgress();
           }
 
           // Add current question if available
           if (data.questions && data.questions.length > 0) {
             const currentQuestion = data.questions[data.questions.length - 1];
-            // Only add if it's not already shown as feedback
             const lastTurn = data.chat_history[data.chat_history.length - 1];
             if (!lastTurn || lastTurn.question !== currentQuestion) {
               addAIMessage(currentQuestion);
             }
           }
 
-          // Scroll to bottom
-          chatContainer.scrollTop = chatContainer.scrollHeight;
+          scrollChatToBottom();
 
         } catch (error) {
           console.error('Error loading chat history:', error);
@@ -281,23 +334,34 @@
         const chatContainer = document.getElementById('chat-container');
 
         const aiMessage = document.createElement('div');
-        aiMessage.className = 'flex items-start gap-3 mb-4';
+        aiMessage.className = 'message-animation flex items-start gap-4 max-w-4xl';
+
+        const aiAvatar = document.createElement('div');
+        aiAvatar.className = 'w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0';
+        aiAvatar.innerHTML = '<span class="material-icons text-white">smart_toy</span>';
 
         const aiContainer = document.createElement('div');
-        aiContainer.className = 'flex flex-col gap-1 items-start max-w-2xl';
+        aiContainer.className = 'flex flex-col gap-2 flex-1';
 
         const aiLabel = document.createElement('p');
-        aiLabel.className = 'text-[#6e7377] text-xs font-medium mb-1';
+        aiLabel.className = 'text-gray-500 text-sm font-medium';
         aiLabel.textContent = 'AI Interviewer';
 
         const aiBubble = document.createElement('div');
-        aiBubble.className = 'rounded-xl px-4 py-3 bg-[#ecedee] text-[#141415]';
-        aiBubble.textContent = message;
+        aiBubble.className = 'bg-white rounded-2xl px-6 py-4 shadow-sm border border-gray-100 max-w-2xl';
+
+        const aiText = document.createElement('p');
+        aiText.className = 'text-gray-800 leading-relaxed';
+        aiText.textContent = message;
+        aiBubble.appendChild(aiText);
 
         aiContainer.appendChild(aiLabel);
         aiContainer.appendChild(aiBubble);
+        aiMessage.appendChild(aiAvatar);
         aiMessage.appendChild(aiContainer);
         chatContainer.appendChild(aiMessage);
+
+        scrollChatToBottom();
       }
 
       // Add user message to chat
@@ -305,30 +369,50 @@
         const chatContainer = document.getElementById('chat-container');
 
         const userMessage = document.createElement('div');
-        userMessage.className = 'flex items-start gap-3 mb-4 justify-end';
+        userMessage.className = 'message-animation flex items-start gap-4 justify-end max-w-4xl ml-auto';
 
         const userContainer = document.createElement('div');
-        userContainer.className = 'flex flex-col gap-1 items-end max-w-2xl';
+        userContainer.className = 'flex flex-col gap-2 flex-1 items-end';
 
         const userLabel = document.createElement('p');
-        userLabel.className = 'text-[#6e7377] text-xs font-medium mb-1';
+        userLabel.className = 'text-gray-500 text-sm font-medium';
         userLabel.textContent = 'You';
 
         const userBubble = document.createElement('div');
-        userBubble.className = 'rounded-xl px-4 py-3 bg-[#5b6570] text-white';
-        userBubble.textContent = message;
+        userBubble.className = 'bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl px-6 py-4 shadow-sm max-w-2xl';
+
+        const userText = document.createElement('p');
+        userText.className = 'text-white leading-relaxed';
+        userText.textContent = message;
+        userBubble.appendChild(userText);
+
+        const userAvatar = document.createElement('div');
+        userAvatar.className = 'bg-center bg-no-repeat aspect-square bg-cover rounded-xl w-12 h-12 flex-shrink-0 ring-2 ring-blue-200';
+        userAvatar.style.backgroundImage = 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuBKyYlOIugJxS8WEu979JhvbGK3H1rmLjVTlLMzEqpoNL0eNuFMq-nSoQH-C9-GZU8ttBNX0GNI67KQJ9dfQe7UiuHoFRGXZawdcrEyEGBmXgNjwX7mOk45rf7TTfYHsh1eSTufouii4ovmkKQHcgJUk9Hsq9zhKqQOWWTOumaniZDcvCMFLOkh2ddLTD348_TsYEUJ11LLeHc3LPKwnrQN7s9hTEaWMlRUh4nNTNnkLH-xZQA1lX0C9N_Xl77XfY6MsX-Nb4PVxNdg")';
 
         userContainer.appendChild(userLabel);
         userContainer.appendChild(userBubble);
         userMessage.appendChild(userContainer);
+        userMessage.appendChild(userAvatar);
         chatContainer.appendChild(userMessage);
+
+        scrollChatToBottom();
+      }
+
+      // End interview function
+      function endInterview() {
+        if (!window.currentSessionId) {
+          alert('No active interview session');
+          return;
+        }
+
+        if (confirm('Are you sure you want to end this interview? You can view the summary afterwards.')) {
+          window.open(`/interview_summary/${window.currentSessionId}`, '_blank');
+        }
       }
 
       // Initialize page
       document.addEventListener('DOMContentLoaded', async () => {
-        // Load sidebar sessions
-        await loadChatSessions();
-
         // Load chat history if we have a session
         if (window.currentSessionId) {
           await loadChatHistory();
@@ -340,11 +424,17 @@
         // Handle form submission
         const form = document.getElementById('answer-form');
         const input = document.querySelector('input[name="answer"]');
+        const submitBtn = form.querySelector('button[type="submit"]');
 
         form.addEventListener('submit', async (e) => {
           e.preventDefault();
           const answer = input.value.trim();
           if (!answer) return;
+
+          // Disable submit button and show loading state
+          const originalHTML = submitBtn.innerHTML;
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span class="material-icons animate-spin">refresh</span>';
 
           // Clear input
           input.value = '';
@@ -366,22 +456,31 @@
 
             const data = await res.json();
 
-            // Add feedback
-            addAIMessage(data.feedback);
+            // Display feedback in sidebar only (not in chat)
+            displayLatestFeedback(data.feedback);
 
             // Add next question
             addAIMessage(data.next_question);
 
-            // Scroll to bottom
-            const chatContainer = document.getElementById('chat-container');
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-
-            // Reload sessions to update timestamps
-            await loadChatSessions();
+            // Update progress
+            window.questionCount++;
+            updateProgress();
 
           } catch (error) {
             console.error('Error sending response:', error);
             addAIMessage('Sorry, there was an error processing your response. Please try again.');
+          } finally {
+            // Re-enable submit button
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalHTML;
+          }
+        });
+
+        // Handle Enter key in input
+        input.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            form.dispatchEvent(new Event('submit'));
           }
         });
       });
