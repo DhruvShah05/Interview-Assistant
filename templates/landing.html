@@ -64,9 +64,50 @@
         transform: translateY(-8px) scale(1.02);
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
     }
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #3498db;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    /* Clerk modal overlay */
+    .clerk-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    .clerk-modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
 </style>
 </head>
 <body class="bg-white overflow-x-hidden">
+
+<!-- Loading Screen -->
+<div id="loadingScreen" class="fixed inset-0 bg-white z-50 flex items-center justify-center">
+    <div class="text-center">
+        <div class="loading-spinner mx-auto mb-4"></div>
+        <p class="text-gray-600">Loading...</p>
+    </div>
+</div>
 
 <!-- Navigation -->
 <nav class="fixed top-0 w-full z-50 glass-effect">
@@ -87,9 +128,9 @@
             </div>
 
             <div class="flex items-center space-x-4">
-                <a href="/login" class="text-gray-700 hover:text-blue-600 font-medium px-4 py-2 rounded-lg border border-gray-200 hover:border-blue-300 transition-all">
+                <button id="signInBtn" class="text-gray-700 hover:text-blue-600 font-medium px-4 py-2 rounded-lg border border-gray-200 hover:border-blue-300 transition-all">
                     Sign In
-                </a>
+                </button>
                 <button id="tryNowBtn" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold px-6 py-2 rounded-lg hover:from-blue-700 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 glow-effect">
                     Try Now
                 </button>
@@ -97,6 +138,11 @@
         </div>
     </div>
 </nav>
+
+<!-- Clerk Sign In Modal Overlay -->
+<div id="signInModalOverlay" class="clerk-modal-overlay">
+    <div id="clerk-signin"></div>
+</div>
 
 <!-- Hero Section -->
 <section class="min-h-screen flex items-center justify-center relative hero-pattern overflow-hidden">
@@ -313,34 +359,162 @@
     </div>
 </footer>
 
-<script>
-    // Handle Try Now button clicks
-    async function handleTryNow() {
-        try {
-            // Check if user is already authenticated by making a request to a protected endpoint
-            const response = await fetch('/home', {
-                method: 'GET',
-                credentials: 'same-origin'
-            });
+<!-- Initialize Clerk -->
+<script
+  async
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_Z29yZ2VvdXMtaGFkZG9jay01NS5jbGVyay5hY2NvdW50cy5kZXYk"
+  src="https://gorgeous-haddock-55.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
+  type="text/javascript"
+></script>
 
-            if (response.ok) {
-                // User is authenticated, redirect to home page
+<script>
+    let clerkLoaded = false;
+
+    window.addEventListener('load', async function () {
+        console.log('Window loaded, initializing Clerk...');
+
+        try {
+            // Load Clerk
+            await Clerk.load();
+            clerkLoaded = true;
+            console.log('Clerk loaded successfully');
+
+            // Hide loading screen
+            document.getElementById('loadingScreen').style.display = 'none';
+
+            // Check if user is authenticated
+            if (Clerk.user) {
+                console.log('User is authenticated, redirecting to home...');
+                // Add session token to requests
+                setupAuthenticatedRequests();
+                // Redirect to home page
                 window.location.href = '/home';
+                return;
             } else {
-                // User is not authenticated, redirect to login
-                window.location.href = '/login';
+                console.log('User is not authenticated, staying on landing page');
             }
+
         } catch (error) {
-            console.error('Error checking authentication:', error);
-            // On error, redirect to login as fallback
-            window.location.href = '/login';
+            console.error('Error loading Clerk:', error);
+            // Hide loading screen even on error
+            document.getElementById('loadingScreen').style.display = 'none';
+        }
+    });
+
+    function setupAuthenticatedRequests() {
+        // Override fetch to include authorization header
+        const originalFetch = window.fetch;
+        window.fetch = function(url, options = {}) {
+            // Get session token
+            const sessionToken = Clerk.session?.id;
+            if (sessionToken) {
+                options.headers = {
+                    ...options.headers,
+                    'Authorization': `Bearer ${sessionToken}`
+                };
+            }
+            return originalFetch(url, options);
+        };
+    }
+
+    function openSignInModal() {
+        if (!clerkLoaded) {
+            console.log('Clerk not loaded yet');
+            return;
+        }
+
+        const modalOverlay = document.getElementById('signInModalOverlay');
+        const signInDiv = document.getElementById('clerk-signin');
+
+        // Clear previous content
+        signInDiv.innerHTML = '';
+
+        // Mount Clerk SignIn component directly without any wrapper
+        Clerk.mountSignIn(signInDiv, {
+            redirectUrl: '/home',
+            afterSignInUrl: '/home',
+            afterSignUpUrl: '/home',
+            appearance: {
+                elements: {
+                    formButtonPrimary: 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white',
+                    card: 'shadow-2xl border-0 rounded-2xl',
+                    headerTitle: 'text-2xl font-bold text-gray-800',
+                    headerSubtitle: 'text-gray-600',
+                    socialButtonsBlockButton: 'border-2 border-gray-200 hover:border-blue-300 text-gray-700 rounded-lg',
+                    dividerLine: 'bg-gray-200',
+                    dividerText: 'text-gray-500',
+                    formFieldLabel: 'text-gray-700 font-medium',
+                    formFieldInput: 'border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg',
+                    footerActionLink: 'text-blue-600 hover:text-blue-700'
+                }
+            }
+        });
+
+        modalOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeSignInModal() {
+        const modalOverlay = document.getElementById('signInModalOverlay');
+        modalOverlay.classList.remove('active');
+        document.body.style.overflow = 'auto';
+
+        // Unmount Clerk component
+        const signInDiv = document.getElementById('clerk-signin');
+        signInDiv.innerHTML = '';
+    }
+
+    // Handle Try Now button clicks
+    function handleTryNow() {
+        if (!clerkLoaded) {
+            console.log('Clerk not loaded yet');
+            return;
+        }
+
+        if (Clerk.user) {
+            console.log('User authenticated, redirecting to home');
+            setupAuthenticatedRequests();
+            window.location.href = '/home';
+        } else {
+            console.log('User not authenticated, showing sign in modal');
+            openSignInModal();
         }
     }
 
-    // Add event listeners to all Try Now buttons
+    // Add event listeners to all buttons
+    document.getElementById('signInBtn').addEventListener('click', openSignInModal);
     document.getElementById('tryNowBtn').addEventListener('click', handleTryNow);
     document.getElementById('tryNowHeroBtn').addEventListener('click', handleTryNow);
     document.getElementById('tryNowCtaBtn').addEventListener('click', handleTryNow);
+
+    // Close modal when clicking outside
+    document.getElementById('signInModalOverlay').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeSignInModal();
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeSignInModal();
+        }
+    });
+
+    // Listen for Clerk authentication state changes
+    if (typeof Clerk !== 'undefined') {
+        Clerk.addListener(({ user }) => {
+            if (user) {
+                console.log('User signed in, setting up auth and redirecting...');
+                setupAuthenticatedRequests();
+                // Small delay to ensure session is properly set up
+                setTimeout(() => {
+                    window.location.href = '/home';
+                }, 100);
+            }
+        });
+    }
 
     // Smooth scrolling for navigation links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {

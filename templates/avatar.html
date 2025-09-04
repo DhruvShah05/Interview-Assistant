@@ -48,6 +48,7 @@
           id="mediaElement"
           class="w-full h-full object-cover"
           autoplay
+          playsinline
           style="transform: scaleX(-1);"
         ></video>
       </div>
@@ -198,7 +199,6 @@
       let isProcessing = false;
       let micStream = null; // Keep reference to mic stream
       let userCameraStream = null; // Keep reference to user camera stream
-      window.avatarMediaReady = false; // Flag to track if avatar media is ready
 
       // DOM Elements
       const mediaElement = document.getElementById("mediaElement");
@@ -367,6 +367,43 @@
         }
       }
 
+      // Connect WebSocket (CRITICAL: This was missing in your original code)
+      async function connectWebSocket(sessionId) {
+        try {
+          const params = new URLSearchParams({
+            session_id: sessionId,
+            session_token: sessionToken,
+            silence_response: false,
+          });
+          const wsUrl = `wss://${new URL(API_CONFIG.serverUrl).hostname}/v1/ws/streaming.chat?${params}`;
+
+          webSocket = new WebSocket(wsUrl);
+
+          webSocket.addEventListener("open", () => {
+            console.log("WebSocket connected");
+            updateStatus("WebSocket connected");
+          });
+
+          webSocket.addEventListener("message", (event) => {
+            const eventData = JSON.parse(event.data);
+            console.log("WS event:", eventData);
+          });
+
+          webSocket.addEventListener("error", (error) => {
+            console.error("WebSocket error:", error);
+          });
+
+          webSocket.addEventListener("close", () => {
+            console.log("WebSocket closed");
+          });
+
+          return webSocket;
+        } catch (error) {
+          console.error("Failed to connect WebSocket:", error);
+          throw error;
+        }
+      }
+
       // Create new HeyGen session
       async function createHeyGenSession() {
         try {
@@ -383,10 +420,7 @@
             body: JSON.stringify({
               quality: "high",
               avatar_name: API_CONFIG.avatarId,
-              voice: {
-                voice_id: API_CONFIG.voiceId,
-                rate: 1.0,
-              },
+              voice: API_CONFIG.voiceId ? { voice_id: API_CONFIG.voiceId } : undefined,
               version: "v2",
               video_encoding: "H264",
             }),
@@ -399,49 +433,30 @@
           const data = await response.json();
           sessionInfo = data.data;
 
-          // Create LiveKit Room
-          room = new LivekitClient.Room({
-            adaptiveStream: true,
-            dynacast: true,
-            videoCaptureDefaults: {
-              resolution: LivekitClient.VideoPresets.h720.resolution,
-            },
-          });
-
-          // Handle room events
-          room.on(LivekitClient.RoomEvent.DataReceived, (message) => {
-            const data = new TextDecoder().decode(message);
-            console.log("Room message:", JSON.parse(data));
-          });
-
-          // Handle media streams
+          // Create LiveKit Room with correct configuration
+          room = new LivekitClient.Room();
           mediaStream = new MediaStream();
+
+          // Handle track subscribed events
           room.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+            console.log("Track subscribed:", track.kind);
             if (track.kind === "video" || track.kind === "audio") {
               mediaStream.addTrack(track.mediaStreamTrack);
-              if (mediaStream.getVideoTracks().length > 0 && mediaStream.getAudioTracks().length > 0) {
-                mediaElement.srcObject = mediaStream;
-                updateStatus("Avatar media ready");
-
-                // Set a flag that avatar is fully ready
-                window.avatarMediaReady = true;
-              }
-            }
-          });
-
-          room.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track) => {
-            const mediaTrack = track.mediaStreamTrack;
-            if (mediaTrack) {
-              mediaStream.removeTrack(mediaTrack);
+              mediaElement.srcObject = mediaStream;
+              updateStatus("Media stream ready");
             }
           });
 
           room.on(LivekitClient.RoomEvent.Disconnected, (reason) => {
-            updateStatus(`Avatar disconnected: ${reason}`, true);
+            updateStatus(`Room disconnected: ${reason}`, true);
           });
 
+          // Prepare connection
           await room.prepareConnection(sessionInfo.url, sessionInfo.access_token);
           updateStatus("Connection prepared");
+
+          // Connect WebSocket (CRITICAL FIX)
+          await connectWebSocket(sessionInfo.session_id);
 
         } catch (error) {
           updateStatus("Failed to create avatar session", true);
@@ -469,50 +484,25 @@
 
           // Connect to LiveKit room
           await room.connect(sessionInfo.url, sessionInfo.access_token);
-          updateStatus("Avatar connected, waiting for media...");
+          updateStatus("Connected to room & streaming started");
 
-          // Wait for avatar media to be ready AND a bit more time for full initialization
-          const waitForAvatarReady = () => {
-            return new Promise((resolve) => {
-              const checkReady = () => {
-                if (window.avatarMediaReady) {
-                  resolve();
-                } else {
-                  setTimeout(checkReady, 500); // Check every 500ms
-                }
-              };
-              checkReady();
-            });
-          };
+          // Enable recording button
+          recordingBtn.disabled = false;
+          updateStatus("Ready! Start recording to begin the interview");
 
-          // Wait for avatar to be fully ready
-          await waitForAvatarReady();
-          updateStatus("Avatar media ready, waiting for full initialization...");
-
-          // Wait longer for avatar to be completely ready (HeyGen can be slow)
+          // Auto-send first question after a delay
           setTimeout(async () => {
-            updateStatus("Avatar should be ready now. Enabling controls...");
-
-            // Enable recording button
-            recordingBtn.disabled = false;
-
-            updateStatus("Ready! Start recording to begin the interview");
-
-            // Auto-send first question after another delay
-            setTimeout(async () => {
-              const firstQuestion = currentQuestion.textContent;
-              if (firstQuestion && firstQuestion !== "{{ first_question }}") {
-                updateStatus("Auto-sending first question...");
-                try {
-                  await sendTextToAvatar(firstQuestion);
-                  updateStatus("First question sent! Wait for avatar to speak, then you can respond");
-                } catch (error) {
-                  updateStatus("Failed to send first question automatically", true);
-                }
+            const firstQuestion = currentQuestion.textContent;
+            if (firstQuestion && firstQuestion !== "{{ first_question }}") {
+              updateStatus("Sending first question...");
+              try {
+                await sendTextToAvatar(firstQuestion);
+                updateStatus("First question sent! Wait for avatar to speak, then you can respond");
+              } catch (error) {
+                updateStatus("Failed to send first question automatically", true);
               }
-            }, 2000); // Auto-send after 2 more seconds
-
-          }, 8000); // Wait 8 seconds after media is ready (increased from 3)
+            }
+          }, 3000);
 
         } catch (error) {
           updateStatus("Failed to start avatar session", true);
@@ -520,15 +510,15 @@
         }
       }
 
-      // Send text to HeyGen avatar (using repeat mode to avoid HeyGen LLM)
+      // Send text to HeyGen avatar
       async function sendTextToAvatar(text) {
         try {
           if (!sessionInfo) {
             throw new Error("No active avatar session");
           }
 
-          console.log(`Attempting to send text to avatar: "${text}"`);
-          updateStatus(`Sending text to avatar: "${text.substring(0, 50)}..."`);
+          console.log(`Sending text to avatar: "${text}"`);
+          updateStatus(`Sending text to avatar...`);
 
           const response = await fetch(`${API_CONFIG.serverUrl}/v1/streaming.task`, {
             method: "POST",
@@ -543,21 +533,13 @@
             }),
           });
 
-          console.log(`HeyGen API response status: ${response.status}`);
-
           if (!response.ok) {
             const errorText = await response.text();
-            console.error(`HeyGen API error: ${response.status} - ${errorText}`);
             throw new Error(`Failed to send text to avatar: ${response.status} - ${errorText}`);
           }
 
-          const responseData = await response.json();
-          console.log("HeyGen API response:", responseData);
-
           updateStatus(`Text sent successfully to avatar`);
-          console.log(`Successfully sent to avatar: ${text}`);
-
-          return responseData;
+          return await response.json();
         } catch (error) {
           console.error("Error sending text to avatar:", error);
           updateStatus(`Failed to send text to avatar: ${error.message}`, true);
