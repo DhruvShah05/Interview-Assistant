@@ -3,7 +3,7 @@ from flask import Flask, render_template, request, redirect, session, url_for, j
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 from supabase import create_client, Client
-from gemini_utils import generate_next_question, analyze_response, generate_interview_summary, generate_voice_response
+from gemini_utils import generate_next_question, generate_voice_response, generate_interview_summary
 from cv_parser import parse_cv
 import json
 from datetime import datetime
@@ -32,7 +32,7 @@ CLERK_PUBLISHABLE_KEY = os.getenv("CLERK_PUBLISHABLE_KEY",
 CLERK_SECRET_KEY = os.getenv("CLERK_SECRET_KEY")
 
 # Initialize Whisper model
-whisper_model = WhisperModel(model_size_or_path="base.en")
+whisper_model = WhisperModel(model_size_or_path="small.en")
 
 
 # Custom template filter for newlines to <br> tags
@@ -232,12 +232,12 @@ def auth_status():
 def home():
     """Dashboard page - requires initial authentication but then uses session"""
     try:
-        # Get recent chat sessions for display
+        # Get recent chat sessions for display (voice only)
         user_email = session["user"]["email"]
 
         response = supabase.table('chat_sessions').select(
             'id, title, created_at, updated_at, chat_history, interview_type'
-        ).eq('user_email', user_email).order('updated_at', desc=True).limit(5).execute()
+        ).eq('user_email', user_email).eq('interview_type', 'voice').order('updated_at', desc=True).limit(5).execute()
 
         recent_sessions = response.data
 
@@ -251,13 +251,13 @@ def home():
 @app.route("/api/chat_sessions")
 @simple_auth_required
 def get_chat_sessions():
-    """API endpoint to get all chat sessions for the current user - uses simple session check"""
+    """API endpoint to get all voice chat sessions for the current user - uses simple session check"""
     try:
         user_email = session["user"]["email"]
 
         response = supabase.table('chat_sessions').select(
             'id, title, created_at, updated_at, interview_type, chat_history'
-        ).eq('user_email', user_email).order('updated_at', desc=True).execute()
+        ).eq('user_email', user_email).eq('interview_type', 'voice').order('updated_at', desc=True).execute()
 
         sessions = response.data
 
@@ -283,50 +283,8 @@ def auth_check():
     return {"authenticated": True, "user": session['user']}
 
 
-@app.route("/upload_resume", methods=["POST"])
-@simple_auth_required
-def upload_resume():
-    """Upload resume for text interview - uses simple session check"""
-    file = request.files["resume"]
-    specialties = request.form.get("specialties", "")
-    filename = secure_filename(file.filename)
-    file_bytes = file.read()
-
-    try:
-        parsed_text = parse_cv(file_bytes, filename)
-        full_text = parsed_text + "\n" + specialties
-        first_question = generate_next_question(full_text, [])
-
-        print(f"DEBUG: Generated first question: {first_question}")
-
-        # Create a new chat session
-        chat_session_data = {
-            "user_id": session["user"]["id"],
-            "user_email": session["user"]["email"],
-            "title": f"Interview - {datetime.now().strftime('%Y-%m-%d %H:%M')}",
-            "resume": parsed_text,
-            "resume_filename": filename,
-            "specialties": specialties,
-            "questions": [first_question],
-            "chat_history": [],
-            "interview_type": "text",
-            "created_at": datetime.now().isoformat(),
-            "updated_at": datetime.now().isoformat()
-        }
-
-        response = supabase.table('chat_sessions').insert(chat_session_data).execute()
-        session_id = response.data[0]['id']
-
-        # Store current session info
-        session["current_session_id"] = session_id
-        session["questions"] = [first_question]
-        print(f"DEBUG: Created new session with ID: {session_id}")
-
-        return redirect("/chat")
-
-    except Exception as e:
-        print(f"ERROR in upload_resume: {e}")
-        return redirect("/home?error=upload_failed")
+# Remove the text interview route
+# @app.route("/upload_resume", methods=["POST"]) - REMOVED
 
 
 @app.route("/upload_resume_voice", methods=["POST"])
@@ -341,11 +299,11 @@ def upload_resume_voice():
     try:
         parsed_text = parse_cv(file_bytes, filename)
         full_text = parsed_text + "\n" + specialties
-        first_question = generate_next_question(full_text, [])
 
-        print(f"DEBUG: Generated first question for voice: {first_question}")
+        # DON'T generate first question here - let frontend do it when avatar is ready
+        print(f"DEBUG: Resume parsed, ready for voice interview")
 
-        # Create a new voice chat session
+        # Create a new voice chat session WITHOUT pre-generating the first question
         chat_session_data = {
             "user_id": session["user"]["id"],
             "user_email": session["user"]["email"],
@@ -353,7 +311,7 @@ def upload_resume_voice():
             "resume": parsed_text,
             "resume_filename": filename,
             "specialties": specialties,
-            "questions": [first_question],
+            "questions": [],  # Start with empty questions array
             "chat_history": [],
             "interview_type": "voice",
             "created_at": datetime.now().isoformat(),
@@ -365,7 +323,7 @@ def upload_resume_voice():
 
         # Store current session info
         session["current_voice_session_id"] = session_id
-        session["voice_questions"] = [first_question]
+        session["voice_questions"] = []  # Start empty
         print(f"DEBUG: Created new voice session with ID: {session_id}")
 
         return redirect("/avatar")
@@ -373,7 +331,6 @@ def upload_resume_voice():
     except Exception as e:
         print(f"ERROR in upload_resume_voice: {e}")
         return redirect("/home?error=upload_failed")
-
 
 @app.route("/avatar")
 @simple_auth_required
@@ -396,6 +353,52 @@ def avatar():
                            session_id=voice_session_id,
                            heygen_api_key=heygen_api_key)
 
+@app.route("/api/generate_first_question", methods=["POST"])
+@simple_auth_required
+def generate_first_question_api():
+    """Generate the first interview question when avatar is fully ready - uses simple session check"""
+    try:
+        voice_session_id = session.get("current_voice_session_id")
+        if not voice_session_id:
+            return {"error": "No active voice session"}, 400
+
+        # Get current voice session
+        response = supabase.table('chat_sessions').select('*').eq('id', voice_session_id).eq('user_email',
+                                                                                             session["user"][
+                                                                                                 "email"]).execute()
+
+        if not response.data:
+            return {"error": "Voice session not found"}, 404
+
+        chat_session = response.data[0]
+        cv_text = chat_session.get("resume", "")
+        specialties = chat_session.get("specialties", "")
+        full_cv_text = cv_text + "\n" + specialties
+        chat_history = chat_session.get("chat_history", [])
+
+        # Generate first question using Gemini
+        first_question = generate_next_question(full_cv_text, chat_history)
+
+        print(f"DEBUG: Generated first question: {first_question}")
+
+        # Update database with the first question
+        questions = [first_question]
+        supabase.table('chat_sessions').update({
+            "questions": questions,
+            "updated_at": datetime.now().isoformat()
+        }).eq('id', voice_session_id).execute()
+
+        # Update session
+        session["voice_questions"] = questions
+
+        return {
+            "first_question": first_question,
+            "success": True
+        }
+
+    except Exception as e:
+        print(f"ERROR in generate_first_question_api: {e}")
+        return {"error": "Failed to generate first question"}, 500
 
 @app.route("/api/transcribe_audio", methods=["POST"])
 @simple_auth_required
@@ -435,7 +438,7 @@ def transcribe_audio():
 @app.route("/api/voice_response", methods=["POST"])
 @simple_auth_required
 def voice_response():
-    """Generate response for voice interview using Gemini - uses simple session check"""
+    """Generate response for voice interview using Gemini - NO REAL-TIME FEEDBACK"""
     try:
         data = request.get_json()
         user_response = data.get("response", "").strip()
@@ -466,7 +469,7 @@ def voice_response():
         # Generate response using Gemini (specialized for voice)
         gemini_response = generate_voice_response(current_question, user_response, chat_history, full_cv_text)
 
-        # Add to chat history
+        # Add to chat history (WITHOUT real-time feedback - just store the conversation)
         chat_history.append({
             "question": current_question,
             "answer": user_response,
@@ -499,139 +502,19 @@ def voice_response():
         return {"error": "Failed to generate response"}, 500
 
 
-@app.route("/chat")
-@app.route("/chat/<session_id>")
-@simple_auth_required
-def chat(session_id=None):
-    """Chat interface for text interviews - uses simple session check"""
-    if session_id:
-        # Load specific chat session
-        try:
-            response = supabase.table('chat_sessions').select('*').eq('id', session_id).eq('user_email',
-                                                                                           session["user"][
-                                                                                               "email"]).execute()
-
-            if not response.data:
-                return redirect("/home?error=session_not_found")
-
-            chat_session = response.data[0]
-
-            # Update session data
-            session["current_session_id"] = session_id
-            session["questions"] = chat_session.get("questions", [])
-
-        except Exception as e:
-            print(f"ERROR loading session: {e}")
-            return redirect("/home?error=invalid_session")
-    else:
-        # Check if we have a current session
-        session_id = session.get("current_session_id")
-        if not session_id:
-            return redirect("/home")
-
-    # Get chat history for sidebar
-    response = supabase.table('chat_sessions').select('id, title, created_at, updated_at').eq('user_email',
-                                                                                              session["user"][
-                                                                                                  "email"]).order(
-        'updated_at', desc=True).execute()
-    chat_sessions = response.data
-
-    return render_template("chat.html",
-                           session_id=session_id,
-                           chat_sessions=chat_sessions)
-
-
-@app.route("/api/chat_history/<session_id>")
-@simple_auth_required
-def get_chat_history(session_id):
-    """API endpoint to get chat history for a specific session - uses simple session check"""
-    try:
-        response = supabase.table('chat_sessions').select('*').eq('id', session_id).eq('user_email', session["user"][
-            "email"]).execute()
-
-        if not response.data:
-            return {"error": "Session not found"}, 404
-
-        chat_session = response.data[0]
-
-        return {
-            "chat_history": chat_session.get("chat_history", []),
-            "questions": chat_session.get("questions", []),
-            "title": chat_session.get("title", "Untitled Session")
-        }
-
-    except Exception as e:
-        print(f"ERROR getting chat history: {e}")
-        return {"error": "Internal server error"}, 500
-
-
-@app.route("/send_response", methods=["POST"])
-@simple_auth_required  # <-- CHANGED FROM clerk_auth_required to simple_auth_required
-def send_response():
-    """Handle text interview responses - uses simple session check (NO JWT validation)"""
-    try:
-        answer = request.form.get("answer")
-        session_id = session.get("current_session_id")
-
-        if not session_id:
-            return {"error": "No active session"}, 400
-
-        # Get current session
-        response = supabase.table('chat_sessions').select('*').eq('id', session_id).eq('user_email', session["user"][
-            "email"]).execute()
-
-        if not response.data:
-            return {"error": "Session not found"}, 404
-
-        chat_session = response.data[0]
-        cv_text = chat_session.get("resume", "")
-        specialties = chat_session.get("specialties", "")
-        full_cv_text = cv_text + "\n" + specialties
-        chat_history = chat_session.get("chat_history", [])
-        questions = chat_session.get("questions", [])
-        current_question = questions[-1] if questions else "Describe your experience."
-
-        # Analyze response with full context
-        feedback = analyze_response(current_question, answer, chat_history)
-
-        # Add to chat history
-        chat_history.append({
-            "question": current_question,
-            "answer": answer,
-            "feedback": feedback,
-            "timestamp": datetime.now().isoformat()
-        })
-
-        # Generate next question with full context
-        next_question = generate_next_question(full_cv_text, chat_history)
-        questions.append(next_question)
-
-        # Update database
-        supabase.table('chat_sessions').update({
-            "chat_history": chat_history,
-            "questions": questions,
-            "updated_at": datetime.now().isoformat(),
-            "title": f"Interview - {datetime.now().strftime('%Y-%m-%d %H:%M')}"
-        }).eq('id', session_id).execute()
-
-        # Update session
-        session["questions"] = questions
-
-        return {"feedback": feedback, "next_question": next_question}
-
-    except Exception as e:
-        print(f"ERROR in send_response: {e}")
-        return {"error": "Internal server error"}, 500
+# Remove text chat routes
+# @app.route("/chat") - REMOVED
+# @app.route("/chat/<session_id>") - REMOVED
+# @app.route("/api/chat_history/<session_id>") - REMOVED
+# @app.route("/send_response", methods=["POST"]) - REMOVED
 
 
 @app.route("/new_chat")
 @simple_auth_required
 def new_chat():
     """Start a new chat session - uses simple session check"""
-    # Clear current session data
-    session.pop("current_session_id", None)
+    # Clear current session data (voice only now)
     session.pop("current_voice_session_id", None)
-    session.pop("questions", None)
     session.pop("voice_questions", None)
 
     return redirect("/home")
@@ -649,10 +532,6 @@ def delete_session(session_id):
             return {"error": "Session not found"}, 404
 
         # If this was the current session, clear it
-        if session.get("current_session_id") == session_id:
-            session.pop("current_session_id", None)
-            session.pop("questions", None)
-
         if session.get("current_voice_session_id") == session_id:
             session.pop("current_voice_session_id", None)
             session.pop("voice_questions", None)
@@ -667,7 +546,6 @@ def delete_session(session_id):
 @app.route("/interview_summary/<session_id>")
 @simple_auth_required
 def interview_summary(session_id):
-    """Generate and display interview summary - uses simple session check"""
     try:
         response = supabase.table('chat_sessions').select('*').eq('id', session_id).eq('user_email', session["user"][
             "email"]).execute()
@@ -680,17 +558,38 @@ def interview_summary(session_id):
         chat_history = chat_session.get("chat_history", [])
 
         if not chat_history:
-            return redirect(f"/chat/{session_id}?error=no_data")
+            return redirect(f"/home?error=no_data")
 
-        summary = generate_interview_summary(cv_text, chat_history)
+        # Check if summary already exists
+        existing_summary = chat_session.get("interview_summary")
+
+        if existing_summary:
+            # Use existing summary
+            summary = existing_summary
+            print("DEBUG: Using existing summary from database")
+        else:
+            # Generate new summary and save it
+            print("DEBUG: Generating new summary")
+            summary = generate_interview_summary(cv_text, chat_history)
+
+            # Save the summary to database
+            supabase.table('chat_sessions').update({
+                "interview_summary": summary,
+                "updated_at": datetime.now().isoformat()
+            }).eq('id', session_id).execute()
+
+            print("DEBUG: Summary saved to database")
 
         return render_template("summary.html",
                                summary=summary,
+                               chat_history=chat_history,
                                session_id=session_id,
                                session_title=chat_session.get("title", "Interview Summary"))
 
     except Exception as e:
         print(f"ERROR generating summary: {e}")
+        import traceback
+        traceback.print_exc()  # This will show the full error
         return redirect("/home?error=summary_failed")
 
 
@@ -698,26 +597,61 @@ def interview_summary(session_id):
 def logout():
     """Logout route - clear session and redirect to landing"""
     try:
+        print(f"DEBUG: Logout called - Method: {request.method}, User: {session.get('user', {}).get('id', 'None')}")
+
         # Clear all session data
         session.clear()
 
+        print("DEBUG: Session cleared successfully")
+
         # If this is an AJAX/POST request (from JavaScript), return JSON
         if request.method == "POST":
-            return jsonify({"success": True, "message": "Logged out successfully"})
+            response = jsonify({"success": True, "message": "Logged out successfully"})
+            # Clear cookies in the response
+            response.set_cookie('__session', '', expires=0, path='/', domain=None)
+            response.set_cookie('__clerk_db_jwt', '', expires=0, path='/', domain=None)
+            print("DEBUG: Returning JSON response for POST logout")
+            return response
 
         # For GET requests, redirect to landing page
         response = redirect("/")
 
-        # Clear any additional cookies that might be set
-        response.set_cookie('__session', '', expires=0, path='/')
+        # Clear any Clerk-related cookies
+        response.set_cookie('__session', '', expires=0, path='/', domain=None)
+        response.set_cookie('__clerk_db_jwt', '', expires=0, path='/', domain=None)
 
+        print("DEBUG: Returning redirect response for GET logout")
         return response
 
     except Exception as e:
-        print(f"Error during logout: {e}")
+        print(f"ERROR: Error during logout: {e}")
         if request.method == "POST":
-            return jsonify({"error": "Logout failed"}), 500
+            return jsonify({"error": "Logout failed", "details": str(e)}), 500
         return redirect("/")
+
+
+# Add a new route to handle Clerk webhooks (optional but recommended)
+@app.route("/api/clerk-webhook", methods=["POST"])
+def clerk_webhook():
+    """Handle Clerk webhook events (like user.deleted)"""
+    try:
+        # You would verify the webhook signature here in production
+        # For now, just log the event
+        event_data = request.get_json()
+        event_type = event_data.get('type', 'unknown')
+
+        print(f"DEBUG: Received Clerk webhook: {event_type}")
+
+        if event_type == 'session.ended':
+            # Handle session ended event
+            user_id = event_data.get('data', {}).get('user_id')
+            print(f"DEBUG: Session ended for user: {user_id}")
+
+        return jsonify({"success": True}), 200
+
+    except Exception as e:
+        print(f"ERROR: Webhook error: {e}")
+        return jsonify({"error": str(e)}), 500
 
 
 if __name__ == "__main__":

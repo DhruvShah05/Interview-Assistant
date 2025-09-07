@@ -20,6 +20,7 @@ def generate_next_question(cv_text, chat_history):
             "Your role is to simulate a realistic, thoughtful interview experience. "
             "Keep your questions concise, professional, and progressively more challenging. "
             "Focus on technical skills, problem-solving abilities, and practical experience."
+            "You are conducting an interview where the user will only hear your questions through text-to-speech (TTS). Phrase your questions naturally, as if you are speaking to the user in real time. Avoid long or complex sentences, and keep the flow conversational so the user can respond as if you are actually talking to them."
         )
 
         prompt_parts.append(
@@ -34,9 +35,7 @@ def generate_next_question(cv_text, chat_history):
             for turn in chat_history:
                 prompt_parts.append(f"Q: {turn['question']}")
                 prompt_parts.append(f"A: {turn['answer']}")
-                if turn.get('feedback'):
-                    prompt_parts.append(f"Feedback: {turn['feedback']}")
-                elif turn.get('response'):  # For voice interviews
+                if turn.get('response'):  # For voice interviews
                     prompt_parts.append(f"Response: {turn['response']}")
 
             prompt_parts.append(
@@ -75,65 +74,21 @@ def generate_next_question(cv_text, chat_history):
             return "What challenges have you faced in your recent work, and how did you overcome them?"
 
 
-def analyze_response(question, answer, history=None):
-    """
-    Analyzes the candidate's response to a given question, with conversation history for context.
-    """
-    try:
-        prompt_parts = []
-
-        prompt_parts.append(
-            "You are an experienced technical interviewer providing constructive feedback. "
-            "Analyze the candidate's response considering technical accuracy, communication clarity, "
-            "depth of understanding, and relevance to the question asked."
-        )
-
-        if history and len(history) > 0:
-            prompt_parts.append("Previous conversation context:")
-            # Include recent history for context (last 3 exchanges to avoid token limits)
-            recent_history = history[-3:] if len(history) > 3 else history
-            for turn in recent_history[:-1]:  # Exclude current turn
-                prompt_parts.append(f"Q: {turn['question']}")
-                prompt_parts.append(f"A: {turn['answer']}")
-
-        prompt_parts.append(
-            f"Current exchange to evaluate:\n"
-            f"Question: {question}\n"
-            f"Candidate's Answer: {answer}\n\n"
-            f"Provide brief, constructive feedback (2-3 sentences) focusing on:\n"
-            f"- Strengths in their response\n"
-            f"- Areas for improvement or clarification\n"
-            f"- Technical accuracy if applicable\n"
-            f"Keep the tone professional and encouraging while being honest about areas to improve."
-        )
-
-        response = client.models.generate_content(
-            model="gemini-2.0-flash-exp",
-            contents=prompt_parts
-        )
-
-        feedback = response.text.strip()
-        print(f"DEBUG: Generated feedback from Gemini: {feedback}")
-        return feedback
-
-    except Exception as e:
-        print(f"ERROR in analyze_response: {e}")
-        return "Thank you for your response. Your answer shows good understanding. Let's continue with the next question."
-
-
 def generate_voice_response(question, answer, history=None, cv_text=""):
     """
     Generates a natural conversational response for voice interviews.
     This response will be sent to HeyGen avatar to speak.
+    NO REAL-TIME FEEDBACK - just conversational acknowledgment.
     """
     try:
         prompt_parts = []
 
         prompt_parts.append(
             "You are an experienced technical interviewer conducting a voice interview. "
-            "Generate a natural, conversational response that acknowledges the candidate's answer "
-            "and provides brief, encouraging feedback. Keep it concise (1-2 sentences) since this "
-            "will be spoken by an avatar. The tone should be warm, professional, and encouraging."
+            "Generate a brief, natural conversational acknowledgment that shows you heard "
+            "and understood the candidate's answer. Keep it concise (1-2 sentences) since this "
+            "will be spoken by an avatar. The tone should be warm, professional, and encouraging. "
+            "DO NOT provide detailed feedback or analysis - just acknowledge their response naturally."
         )
 
         if cv_text:
@@ -153,15 +108,16 @@ def generate_voice_response(question, answer, history=None, cv_text=""):
             f"Current exchange:\n"
             f"Question: {question}\n"
             f"Candidate's Answer: {answer}\n\n"
-            f"Generate a brief, natural spoken response (1-2 sentences) that:\n"
-            f"- Acknowledges their answer positively\n"
-            f"- Provides brief constructive feedback if needed\n"
-            f"- Maintains interview flow\n"
-            f"- Uses conversational language suitable for speech\n\n"
+            f"Generate a brief, natural spoken acknowledgment (1-2 sentences) that:\n"
+            f"- Shows you heard and understood their answer\n"
+            f"- Maintains natural conversation flow\n"
+            f"- Uses conversational language suitable for speech\n"
+            f"- Does NOT provide detailed feedback or analysis\n\n"
             f"Examples of good responses:\n"
-            f"- 'That's a great example of problem-solving. I can see you have solid experience with that technology.'\n"
-            f"- 'Interesting approach. Your experience with those frameworks really shows.'\n"
-            f"- 'Good explanation. I appreciate how you broke down that complex process.'"
+            f"- 'I see, that sounds like valuable experience.'\n"
+            f"- 'That's interesting, thank you for sharing that.'\n"
+            f"- 'Understood, I appreciate the detail you provided.'\n"
+            f"- 'That makes sense given your background.'"
         )
 
         response = client.models.generate_content(
@@ -175,12 +131,13 @@ def generate_voice_response(question, answer, history=None, cv_text=""):
 
     except Exception as e:
         print(f"ERROR in generate_voice_response: {e}")
-        return "Thank you for that response. That's helpful insight."
+        return "Thank you for that response."
 
 
 def generate_interview_summary(cv_text, chat_history):
     """
-    Generates a summary of the interview performance for the candidate.
+    Generates a comprehensive final summary of the interview performance for the candidate.
+    This is the ONLY place where detailed feedback is provided.
     """
     try:
         if not chat_history:
@@ -189,8 +146,9 @@ def generate_interview_summary(cv_text, chat_history):
         prompt_parts = []
 
         prompt_parts.append(
-            "You are an experienced technical interviewer providing a comprehensive interview summary. "
-            "Analyze the entire interview conversation and provide constructive feedback."
+            "You are an experienced technical interviewer providing a comprehensive final interview summary. "
+            "Analyze the entire interview conversation and provide detailed constructive feedback. "
+            "This is the only feedback the candidate will receive, so make it thorough and actionable."
         )
 
         prompt_parts.append(f"Candidate's background:\n{cv_text}")
@@ -200,17 +158,26 @@ def generate_interview_summary(cv_text, chat_history):
             prompt_parts.append(f"Question {i}: {turn['question']}")
             prompt_parts.append(f"Answer {i}: {turn['answer']}")
             if turn.get('response'):  # Voice interviews
-                prompt_parts.append(f"Response {i}: {turn['response']}")
+                prompt_parts.append(f"Acknowledgment {i}: {turn['response']}")
 
         prompt_parts.append(
-            "Provide a comprehensive interview summary including:\n"
-            "1. Overall performance assessment\n"
-            "2. Key strengths demonstrated\n"
-            "3. Areas for improvement\n"
-            "4. Technical competencies observed\n"
-            "5. Communication and problem-solving skills\n"
-            "6. Recommendations for future interviews\n\n"
-            "Keep the summary professional, constructive, and actionable."
+            "Provide a comprehensive interview summary with the following structure:\n\n"
+            "## Overall Performance Assessment\n"
+            "[Provide an overall assessment of their interview performance]\n\n"
+            "## Key Strengths Demonstrated\n"
+            "[List and explain the candidate's main strengths shown during the interview]\n\n"
+            "## Areas for Improvement\n"
+            "[Identify specific areas where the candidate could improve]\n\n"
+            "## Technical Competencies Observed\n"
+            "[Analyze their technical knowledge and skills demonstrated]\n\n"
+            "## Communication and Problem-Solving Skills\n"
+            "[Evaluate how well they communicated and approached problems]\n\n"
+            "## Specific Answer Analysis\n"
+            "[Provide feedback on specific answers that were particularly strong or could be improved]\n\n"
+            "## Recommendations for Future Interviews\n"
+            "[Give actionable advice for improving future interview performance]\n\n"
+            "Keep the summary professional, constructive, balanced, and actionable. "
+            "Provide specific examples from their responses where possible."
         )
 
         response = client.models.generate_content(
@@ -219,9 +186,9 @@ def generate_interview_summary(cv_text, chat_history):
         )
 
         summary = response.text.strip()
-        print(f"DEBUG: Generated interview summary")
+        print(f"DEBUG: Generated comprehensive interview summary")
         return summary
 
     except Exception as e:
         print(f"ERROR in generate_interview_summary: {e}")
-        return "Unable to generate interview summary at this time."
+        return "Unable to generate interview summary at this time. Please contact support."
