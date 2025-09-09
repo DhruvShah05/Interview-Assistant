@@ -10,9 +10,9 @@ from datetime import datetime
 from functools import wraps
 import jwt
 import uuid
-from faster_whisper import WhisperModel
 import tempfile
 import requests
+import assemblyai as aai
 
 load_dotenv()
 
@@ -31,8 +31,11 @@ CLERK_PUBLISHABLE_KEY = os.getenv("CLERK_PUBLISHABLE_KEY",
                                   "pk_test_Z29yZ2VvdXMtaGFkZG9jay01NS5jbGVyay5hY2NvdW50cy5kZXYk")
 CLERK_SECRET_KEY = os.getenv("CLERK_SECRET_KEY")
 
-# Initialize Whisper model
-whisper_model = WhisperModel(model_size_or_path="small.en")
+# Initialize AssemblyAI
+ASSEMBLYAI_API_KEY = os.getenv("ASSEMBLYAI_API_KEY")
+if not ASSEMBLYAI_API_KEY:
+    raise ValueError("ASSEMBLYAI_API_KEY environment variable is required")
+aai.settings.api_key = ASSEMBLYAI_API_KEY
 
 
 # Custom template filter for newlines to <br> tags
@@ -332,6 +335,7 @@ def upload_resume_voice():
         print(f"ERROR in upload_resume_voice: {e}")
         return redirect("/home?error=upload_failed")
 
+
 @app.route("/avatar")
 @simple_auth_required
 def avatar():
@@ -352,6 +356,7 @@ def avatar():
                            first_question=first_question,
                            session_id=voice_session_id,
                            heygen_api_key=heygen_api_key)
+
 
 @app.route("/api/generate_first_question", methods=["POST"])
 @simple_auth_required
@@ -400,10 +405,11 @@ def generate_first_question_api():
         print(f"ERROR in generate_first_question_api: {e}")
         return {"error": "Failed to generate first question"}, 500
 
+
 @app.route("/api/transcribe_audio", methods=["POST"])
 @simple_auth_required
 def transcribe_audio():
-    """Transcribe audio using Faster Whisper - uses simple session check"""
+    """Transcribe audio using AssemblyAI - uses simple session check"""
     try:
         if 'audio' not in request.files:
             return {"error": "No audio file provided"}, 400
@@ -414,25 +420,41 @@ def transcribe_audio():
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_audio:
             audio_file.save(temp_audio.name)
 
-            # Transcribe using Whisper
-            segments, info = whisper_model.transcribe(temp_audio.name)
+            try:
+                # Configure AssemblyAI for speech recognition
+                config = aai.TranscriptionConfig(
+                    speech_model=aai.SpeechModel.universal,
+                    language_code="en",
+                    punctuate=True,
+                    format_text=True
+                )
 
-            # Extract text from segments
-            transcription = ""
-            for segment in segments:
-                transcription += segment.text
+                # Create transcriber and transcribe the audio file
+                transcriber = aai.Transcriber(config=config)
+                transcript = transcriber.transcribe(temp_audio.name)
 
-            transcription = transcription.strip()
+                # Check transcription status
+                if transcript.status == "error":
+                    raise RuntimeError(f"Transcription failed: {transcript.error}")
 
-            # Clean up temp file
-            os.unlink(temp_audio.name)
+                transcription = transcript.text.strip()
 
-            print(f"DEBUG: Transcribed audio: {transcription}")
-            return {"transcription": transcription}
+                if not transcription:
+                    raise RuntimeError("No speech detected in audio")
+
+                print(f"DEBUG: Transcribed audio with AssemblyAI: {transcription}")
+                return {"transcription": transcription}
+
+            finally:
+                # Clean up temp file
+                try:
+                    os.unlink(temp_audio.name)
+                except OSError:
+                    pass  # File might have been deleted already
 
     except Exception as e:
         print(f"ERROR in transcribe_audio: {e}")
-        return {"error": "Transcription failed"}, 500
+        return {"error": f"Transcription failed: {str(e)}"}, 500
 
 
 @app.route("/api/voice_response", methods=["POST"])

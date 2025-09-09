@@ -6,3 +6,4 @@ PyPDF2
 google-genai
 faster-whisper
 flask_mail
+assemblyai
