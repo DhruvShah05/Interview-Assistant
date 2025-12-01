@@ -1,198 +1,204 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
-    <link
-      rel="stylesheet"
-      as="style"
-      onload="this.rel='stylesheet'"
-      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
-    />
-
-    <title>Voice Interview</title>
-    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
-
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Axione - Live Interview</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
-  </head>
-  <body>
-    <div class="relative flex size-full min-h-screen flex-col bg-neutral-50 group/design-root overflow-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
-
-      <!-- Simplified Header -->
-      <div class="absolute top-4 left-4 z-50">
-        <div class="flex items-center gap-2 text-white">
-          <div class="size-4">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M36.7273 44C33.9891 44 31.6043 39.8386 30.3636 33.69C29.123 39.8386 26.7382 44 24 44C21.2618 44 18.877 39.8386 17.6364 33.69C16.3957 39.8386 14.0109 44 11.2727 44C7.25611 44 4 35.0457 4 24C4 12.9543 7.25611 4 11.2727 4C14.0109 4 16.3957 8.16144 17.6364 14.31C18.877 8.16144 21.2618 4 24 4C26.7382 4 29.123 8.16144 30.3636 14.31C31.6043 8.16144 33.9891 4 36.7273 4C40.7439 4 44 12.9543 44 24C44 35.0457 40.7439 44 36.7273 44Z"
-                fill="currentColor"
-              ></path>
-            </svg>
-          </div>
-          <h2 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] drop-shadow-lg">intervu.ai</h2>
-        </div>
-      </div>
-
-      <!-- Clerk User Button (Top Right) -->
-      <div class="absolute top-4 right-4 z-50">
-        <div id="clerk-user-button"></div>
-      </div>
-
-      <!-- Interview Timer (Top Center) -->
-      <div class="absolute top-4 left-1/2 transform -translate-x-1/2 z-50">
-        <div class="bg-black/70 backdrop-blur-sm text-white px-4 py-2 rounded-full shadow-lg border border-white/20">
-          <div class="flex items-center gap-2">
-            <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-            <span class="text-sm font-medium" id="interviewTimer">00:00</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- WiFi Signal Strength (Top, between logo and timer) -->
-      <div class="absolute top-4 left-48 z-50">
-        <div class="bg-black/50 backdrop-blur-sm text-white px-3 py-2 rounded-full shadow-lg border border-white/10">
-          <div class="flex items-center gap-2">
-            <div id="wifiIcon" class="w-4 h-4">
-              <!-- WiFi icon will be dynamically updated -->
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
-                <path d="M247.89,80.91a15.93,15.93,0,0,0-6.17-10.81A186.67,186.67,0,0,0,128,32A186.67,186.67,0,0,0,14.28,70.1A15.93,15.93,0,0,0,8.11,80.91a16,16,0,0,0,3.5,12.1L132.49,220.19a16,16,0,0,0,23,0L276.39,93A16,16,0,0,0,247.89,80.91ZM144,204.16,46.21,93.32a170.76,170.76,0,0,1,163.58,0Z"></path>
-              </svg>
-            </div>
-            <span class="text-xs font-medium" id="connectionStatus">Good</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Full Screen Avatar Video -->
-      <div class="absolute inset-0 w-full h-full">
-        <video
-          id="mediaElement"
-          class="w-full h-full object-cover"
-          autoplay
-          playsinline
-          style="transform: scaleX(-1);"
+    <script src="https://cdn.jsdelivr.net/npm/@deepgram/sdk"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&amp;family=Inter:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "paper-white": "#F8F7F4",
+                        "soft-gray": "#EDEBE7",
+                        "mid-gray": "#4A4A4A",
+                        "brutal-blue": "#1759FF",
+                        "error-red": "#E74141",
+                        "warning-yellow": "#FFC700",
+                        "success-green": "#00C48C",
+                    },
+                    fontFamily: {
+                        display: ["Lora", "serif"],
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        '2px': '2px',
+                    },
+                    boxShadow: {
+                        'brutal': '6px 6px 0 0 #000',
+                        'brutal-sm': '4px 4px 0 0 #000',
+                    },
+                    textShadow: {
+                        'subtle': '1px 1px 0 #F8F7F4',
+                    },
+                },
+            },
+            plugins: [
+                function({ addUtilities }) {
+                    addUtilities({
+                        '.text-shadow-subtle': {
+                            textShadow: '1px 1px 0 var(--tw-shadow-color, #F8F7F4)',
+                        },
+                    })
+                }
+            ]
+        }
+    </script>
+    <style>
+        .btn-push {
+            transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+        }
+        .btn-push:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0 0 #000;
+        }
+        .btn-push:active {
+            transform: translate(3px, 3px);
+            box-shadow: 3px 3px 0 0 #000;
+        }
+        .btn-push-sm:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0 0 #000;
+        }
+        .btn-push-sm:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 0 #000;
+        }
+    </style>
+</head>
+<body class="bg-black font-sans text-base text-black">
+    <div class="relative h-screen w-screen overflow-hidden">
+        <!-- Full Screen Avatar Video Background -->
+        <video 
+            id="mediaElement" 
+            class="absolute top-0 left-0 h-full w-full object-cover" 
+            autoplay 
+            playsinline
+            style="transform: scaleX(-1);"
         ></video>
-      </div>
-
-      <!-- User Interface Overlay -->
-      <div class="absolute inset-0 flex items-center justify-end pr-8">
-        <!-- Right Side Panel -->
-        <div class="flex flex-col items-center gap-6 w-80">
-
-          <!-- Transcript Box with Enhanced Shadow -->
-          <div class="bg-white/95 backdrop-blur-md rounded-xl p-5 w-full shadow-2xl border border-white/30">
-            <div class="flex items-center gap-2 mb-3">
-              <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
-              <span class="text-sm font-semibold text-gray-800">Transcript</span>
-              <button class="ml-auto text-blue-600 text-xs font-medium hover:text-blue-700 transition-colors">Interrupt speech</button>
-            </div>
-            <p id="transcriptText" class="text-gray-700 text-sm leading-relaxed min-h-[3rem] max-h-32 overflow-y-auto border-t border-gray-100 pt-3">
-              Setting up your interview session...
-            </p>
-          </div>
-
-          <!-- User Camera with Enhanced Shadow -->
-          <div class="relative">
-            <div class="w-64 h-48 bg-gray-200 rounded-xl overflow-hidden shadow-2xl border-2 border-white/40">
-              <video
-                id="userCamera"
-                class="w-full h-full object-cover"
-                autoplay
-                muted
-                style="transform: scaleX(-1);"
-              ></video>
-              <div class="absolute bottom-2 left-2 bg-black/60 text-white px-2 py-1 rounded text-xs font-medium backdrop-blur-sm">
-                You:
-              </div>
-            </div>
-          </div>
-
-          <!-- Enhanced Question Box with Better Typography -->
-          <div class="bg-gradient-to-br from-amber-50/95 to-orange-50/95 backdrop-blur-md border border-amber-200/50 rounded-xl p-5 w-full shadow-2xl">
-            <h3 class="text-amber-800 font-bold mb-3 text-sm uppercase tracking-wide">Current Question:</h3>
-            <div class="bg-amber-100/60 rounded-lg p-4 border border-amber-200/30">
-              <p id="currentQuestion" class="text-amber-900 text-sm leading-relaxed font-medium">Preparing your personalized interview question...</p>
-            </div>
-          </div>
-
-          <!-- Recording Controls with Enhanced Shadow -->
-          <div class="flex gap-3 w-full">
-            <button
-              id="recordingBtn"
-              disabled
-              class="flex-1 flex items-center justify-center overflow-hidden rounded-full h-12 px-4 bg-blue-600 hover:bg-blue-700 text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] disabled:opacity-50 disabled:cursor-not-allowed shadow-xl transition-all duration-200 hover:shadow-2xl hover:scale-[1.02]"
-            >
-              <div class="text-white" data-icon="Microphone" data-size="20px" data-weight="regular">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
-                  <path
-                    d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V232a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"
-                  ></path>
-                </svg>
-              </div>
-              <span class="truncate" id="recordingText">Start Recording</span>
-            </button>
-
-            <!-- Audio Device Settings with Updated Icon -->
-            <div class="relative">
-              <button
-                id="audioSettingsBtn"
-                class="flex items-center justify-center rounded-full h-12 w-12 bg-gray-600 hover:bg-gray-700 text-white shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:shadow-2xl hover:scale-[1.05]"
-                title="Audio Settings"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
-                  <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,48,88H88V32a8,8,0,0,1,16,0V88h48V32a8,8,0,0,1,16,0V88h40a8,8,0,0,1,5.66,13.66Z"></path>
-                </svg>
-              </button>
-
-              <!-- Enhanced Dropdown Menu -->
-              <div id="audioSettingsMenu" class="absolute bottom-full right-0 mb-2 w-72 bg-white/98 backdrop-blur-md rounded-xl shadow-2xl border border-white/30 p-4 hidden">
-                <h3 class="font-bold text-gray-800 mb-4 text-sm">Audio Settings</h3>
-
-                <div class="mb-4">
-                  <label class="block text-xs font-semibold text-gray-700 mb-2">Microphone</label>
-                  <select id="microphoneSelect" class="w-full p-3 border border-gray-300 rounded-lg text-sm bg-white shadow-inner focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Loading...</option>
-                  </select>
+        
+        <div class="pointer-events-none absolute inset-0 z-10 flex flex-col p-6 lg:p-8">
+            <header class="pointer-events-auto flex w-full items-start justify-between">
+                <h2 class="font-display text-2xl font-semibold text-black text-shadow-subtle">Axione</h2>
+                <div class="absolute left-1/2 top-6 -translate-x-1/2 flex items-center gap-3">
+                    <div class="flex items-center gap-2 rounded-2px border-2 border-solid border-black bg-paper-white py-1 px-3 shadow-brutal-sm">
+                        <div class="h-2 w-2 animate-pulse rounded-full bg-error-red"></div>
+                        <span class="font-sans text-sm font-medium" id="interviewTimer">00:00</span>
+                    </div>
+                    <div class="flex items-center gap-2 rounded-2px border-2 border-solid border-black bg-paper-white py-1 px-3 shadow-brutal-sm">
+                        <span class="font-sans text-sm font-medium" id="connectionStatus">Connection: Strong</span>
+                    </div>
                 </div>
-
-                <div class="mb-4">
-                  <label class="block text-xs font-semibold text-gray-700 mb-2">Speaker</label>
-                  <select id="speakerSelect" class="w-full p-3 border border-gray-300 rounded-lg text-sm bg-white shadow-inner focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Loading...</option>
-                  </select>
+                <div id="clerk-user-button">
+                    <div class="h-10 w-10 rounded-full bg-soft-gray border-2 border-black"></div>
                 </div>
-
-                <button id="applyAudioSettings" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg text-sm font-semibold shadow-lg transition-colors">
-                  Apply Settings
+            </header>
+            
+            <main class="flex-grow flex items-center justify-end">
+                <div class="pointer-events-auto flex h-[calc(100vh-140px)] w-[22rem] flex-col gap-6">
+                    
+                    <!-- Transcript Box -->
+                    <div class="flex-grow flex flex-col rounded-2px border-[3px] border-solid border-black bg-paper-white p-4 shadow-brutal">
+                        <h3 class="font-display text-xl font-semibold text-black">Transcript</h3>
+                        <div class="mt-3 flex-grow space-y-3 overflow-y-auto pr-2 text-sm text-mid-gray" id="transcriptText">
+                            Setting up your interview session...
+                        </div>
+                    </div>
+                    
+                    <!-- User Camera -->
+                    <div class="relative overflow-hidden rounded-2px border-[3px] border-solid border-black shadow-brutal">
+                        <video 
+                            autoplay 
+                            class="aspect-video w-full bg-soft-gray" 
+                            id="userCamera" 
+                            muted
+                            style="transform: scaleX(-1);"
+                        ></video>
+                        <span class="absolute top-2 left-2 rounded-2px bg-black px-2 py-0.5 text-xs font-bold text-white">You:</span>
+                    </div>
+                    
+                    <!-- Current Question Box -->
+                    <div class="rounded-2px border-[3px] border-solid border-black bg-soft-gray p-4 shadow-brutal">
+                        <h3 class="font-display text-base font-semibold text-black">Current Question:</h3>
+                        <p class="mt-2 font-sans text-lg font-medium text-mid-gray" id="currentQuestion">Preparing your personalized interview question...</p>
+                    </div>
+                    
+                    <!-- Recording Controls -->
+                    <div class="flex flex-col gap-4">
+                        <div class="flex items-center gap-3">
+                            <button 
+                                class="btn-push flex-grow rounded-2px border-[3px] border-solid border-black bg-brutal-blue py-3 text-center font-sans text-base font-bold text-white shadow-brutal disabled:opacity-50 disabled:cursor-not-allowed" 
+                                id="recordingBtn"
+                                disabled
+                            >
+                                <span id="recordingText">Start Recording</span>
+                            </button>
+                            
+                            <!-- Mute/Unmute Button -->
+                            <button 
+                                class="btn-push btn-push-sm flex items-center justify-center rounded-2px border-[3px] border-solid border-black bg-paper-white p-3 shadow-brutal" 
+                                id="muteBtn"
+                                title="Mute/Unmute Avatar"
+                            >
+                                <span class="material-symbols-outlined text-black" id="muteIcon">volume_up</span>
+                            </button>
+                            
+                            <!-- Audio Settings Button -->
+                            <div class="relative">
+                                <button 
+                                    class="btn-push btn-push-sm flex items-center justify-center rounded-2px border-[3px] border-solid border-black bg-paper-white p-3 shadow-brutal" 
+                                    id="audioSettingsBtn"
+                                    title="Audio Settings"
+                                >
+                                    <span class="material-symbols-outlined text-black">settings_voice</span>
+                                </button>
+                                <div class="absolute bottom-full right-0 mb-3 w-64 hidden rounded-2px border-2 border-solid border-black bg-paper-white p-4 shadow-brutal" id="audioSettingsMenu">
+                                    <label class="block text-sm font-medium text-black" for="microphoneSelect">Microphone:</label>
+                                    <select class="mt-1 block w-full rounded-none border-2 border-solid border-black bg-white py-1.5 px-2 focus:border-brutal-blue focus:ring-0" id="microphoneSelect">
+                                        <option value="">Loading...</option>
+                                    </select>
+                                    
+                                    <label class="block text-sm font-medium text-black mt-3" for="speakerSelect">Speaker:</label>
+                                    <select class="mt-1 block w-full rounded-none border-2 border-solid border-black bg-white py-1.5 px-2 focus:border-brutal-blue focus:ring-0" id="speakerSelect">
+                                        <option value="">Loading...</option>
+                                    </select>
+                                    
+                                    <button id="applyAudioSettings" class="mt-4 w-full rounded-2px border-2 border-solid border-black bg-brutal-blue py-1.5 text-sm font-bold text-white">Apply</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- System Status -->
+                        <div class="w-full rounded-2px border-2 border-solid border-black bg-soft-gray py-1.5 px-3 text-center" id="systemStatusContainer">
+                            <p class="font-sans text-sm text-mid-gray" id="systemStatus">Setting up interview session...</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            
+            <!-- End Interview Button -->
+            <footer class="pointer-events-auto absolute bottom-6 left-1/2 flex -translate-x-1/2 justify-center lg:bottom-8">
+                <button 
+                    class="btn-push flex h-14 w-14 items-center justify-center rounded-2px border-[3px] border-solid border-black bg-error-red shadow-brutal"
+                    onclick="endInterview()"
+                    title="End Interview"
+                >
+                    <span class="material-symbols-outlined text-4xl font-black text-white">close</span>
                 </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Enhanced System Status -->
-          <div class="bg-black/30 backdrop-blur-md text-white px-5 py-3 rounded-full text-sm text-center w-full shadow-lg border border-white/10">
-            <div id="systemStatus">Setting up interview session...</div>
-          </div>
+            </footer>
         </div>
-      </div>
-
-      <!-- End Interview Button (Bottom Center) -->
-      <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-50">
-        <button
-          class="flex items-center justify-center rounded-full h-14 w-14 bg-red-600/80 hover:bg-red-600 text-white shadow-2xl backdrop-blur-sm transition-all duration-200 hover:scale-105"
-          onclick="endInterview()"
-          title="End Interview"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
-            <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"></path>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Status Overlay (Top Left, below company name) -->
-      <div id="statusOverlay" class="absolute top-16 left-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm z-40 shadow-lg backdrop-blur-sm">
-        Initializing...
-      </div>
+        
+        <!-- Status Overlay -->
+        <div id="statusOverlay" class="absolute top-20 left-6 rounded-2px border-2 border-solid border-black bg-paper-white px-3 py-1 text-sm z-40 shadow-brutal-sm">
+            Initializing...
+        </div>
     </div>
 
     <!-- Initialize Clerk -->
@@ -205,12 +211,13 @@
     ></script>
 
     <script>
-      // Configuration - Get API key from backend
+      // Configuration - Get API keys from backend
       const API_CONFIG = {
-        apiKey: "{{ heygen_api_key if heygen_api_key else '' }}", // Now comes from .env file
+        apiKey: "{{ heygen_api_key if heygen_api_key else '' }}", // HeyGen API key from .env
+        deepgramApiKey: "{{ deepgram_api_key if deepgram_api_key else '' }}", // Deepgram API key from .env
         serverUrl: "https://api.heygen.com",
-        avatarId: "SilasHR_public", // Replace with your preferred avatar ID
-        voiceId: "" // Optional: specify voice ID
+        avatarId: "SilasHR_public",
+        voiceId: ""
       };
 
       // Debug API key loading
@@ -225,11 +232,12 @@
       let mediaStream = null;
       let webSocket = null;
       let sessionToken = null;
-      let mediaRecorder = null;
-      let audioChunks = [];
+      let deepgramConnection = null; // Deepgram live connection
+      let accumulatedTranscript = ""; // Accumulated transcript from Deepgram
       let isRecording = false;
       let isProcessing = false;
       let micStream = null; // Keep reference to mic stream
+      let mediaRecorder = null; // MediaRecorder for streaming
       let userCameraStream = null; // Keep reference to user camera stream
       let currentUser = null;
       let isAvatarFullyReady = false; // Track avatar readiness
@@ -251,6 +259,7 @@
       const transcriptText = document.getElementById("transcriptText");
       const currentQuestion = document.getElementById("currentQuestion");
       const systemStatus = document.getElementById("systemStatus");
+      const systemStatusContainer = document.getElementById("systemStatusContainer");
       const statusOverlay = document.getElementById("statusOverlay");
       const audioSettingsBtn = document.getElementById("audioSettingsBtn");
       const audioSettingsMenu = document.getElementById("audioSettingsMenu");
@@ -258,13 +267,15 @@
       const speakerSelect = document.getElementById("speakerSelect");
       const applyAudioSettings = document.getElementById("applyAudioSettings");
       const interviewTimer = document.getElementById("interviewTimer");
-      const wifiIcon = document.getElementById("wifiIcon");
       const connectionStatus = document.getElementById("connectionStatus");
+      const muteBtn = document.getElementById("muteBtn");
+      const muteIcon = document.getElementById("muteIcon");
 
       // Audio device variables
       let availableDevices = [];
       let selectedMicId = null;
       let selectedSpeakerId = null;
+      let isMuted = false;
 
       // Initialize Clerk when page loads
       window.addEventListener('load', async function () {
@@ -273,6 +284,9 @@
         try {
           await Clerk.load();
           console.log('Clerk loaded on avatar page');
+
+          // Wait a bit for Clerk session to fully initialize
+          await new Promise(resolve => setTimeout(resolve, 300));
 
           // Check if user is authenticated
           if (!Clerk.user) {
@@ -386,36 +400,25 @@
       }
 
       function updateConnectionStatus(quality, text) {
-        connectionStatus.textContent = text;
-
-        // Update WiFi icon based on quality
-        let iconPath = '';
-        let iconColor = '';
-
+        // Update connection status text with color coding
+        let statusText = '';
         switch (quality) {
           case 'good':
-            iconColor = 'text-green-400';
-            iconPath = 'M247.89,80.91a15.93,15.93,0,0,0-6.17-10.81A186.67,186.67,0,0,0,128,32A186.67,186.67,0,0,0,14.28,70.1A15.93,15.93,0,0,0,8.11,80.91a16,16,0,0,0,3.5,12.1L132.49,220.19a16,16,0,0,0,23,0L276.39,93A16,16,0,0,0,247.89,80.91ZM144,204.16,46.21,93.32a170.76,170.76,0,0,1,163.58,0Z';
+            statusText = `<span class="text-success-green">Connection: Strong</span>`;
             break;
           case 'fair':
-            iconColor = 'text-yellow-400';
-            iconPath = 'M140,200a12,12,0,1,1-12-12A12,12,0,0,1,140,200ZM128,44A101.94,101.94,0,0,0,46.34,78.34a8,8,0,0,0,11.32,11.32A88,88,0,0,1,216,128a8,8,0,0,0,16,0A104.11,104.11,0,0,0,128,44Zm0,40A61.68,61.68,0,0,0,84.12,102.12a8,8,0,1,0,11.76,10.76A48,48,0,0,1,176,128a8,8,0,0,0,16,0A64.07,64.07,0,0,0,128,84Z';
+            statusText = `<span class="text-warning-yellow">Connection: Fair</span>`;
             break;
           case 'poor':
-            iconColor = 'text-orange-400';
-            iconPath = 'M140,200a12,12,0,1,1-12-12A12,12,0,0,1,140,200ZM128,84A61.68,61.68,0,0,0,84.12,102.12a8,8,0,1,0,11.76,10.76A48,48,0,0,1,176,128a8,8,0,0,0,16,0A64.07,64.07,0,0,0,128,84Z';
+            statusText = `<span class="text-error-red">Connection: Poor</span>`;
             break;
           case 'offline':
-            iconColor = 'text-red-400';
-            iconPath = 'M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z';
+            statusText = `<span class="text-error-red">Connection: Offline</span>`;
             break;
           default:
-            iconColor = 'text-gray-400';
-            iconPath = 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Z';
+            statusText = `Connection: ${text}`;
         }
-
-        wifiIcon.className = `w-4 h-4 ${iconColor}`;
-        wifiIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="${iconPath}"></path></svg>`;
+        connectionStatus.innerHTML = statusText;
       }
 
       function stopConnectionMonitoring() {
@@ -430,11 +433,13 @@
         systemStatus.textContent = message;
         statusOverlay.textContent = message;
         if (isError) {
-          systemStatus.parentElement.className = "bg-red-600/80 backdrop-blur-md text-white px-5 py-3 rounded-full text-sm text-center w-full shadow-lg border border-white/10";
-          statusOverlay.className = "absolute top-16 left-4 bg-red-600/70 text-white px-3 py-1 rounded-full text-sm z-40 shadow-lg backdrop-blur-sm";
+          systemStatusContainer.className = "w-full rounded-2px border-2 border-solid border-black bg-error-red py-1.5 px-3 text-center";
+          systemStatus.className = "font-sans text-sm text-white font-bold";
+          statusOverlay.className = "absolute top-20 left-6 rounded-2px border-2 border-solid border-black bg-error-red px-3 py-1 text-sm z-40 shadow-brutal-sm text-white font-bold";
         } else {
-          systemStatus.parentElement.className = "bg-black/30 backdrop-blur-md text-white px-5 py-3 rounded-full text-sm text-center w-full shadow-lg border border-white/10";
-          statusOverlay.className = "absolute top-16 left-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm z-40 shadow-lg backdrop-blur-sm";
+          systemStatusContainer.className = "w-full rounded-2px border-2 border-solid border-black bg-soft-gray py-1.5 px-3 text-center";
+          systemStatus.className = "font-sans text-sm text-mid-gray";
+          statusOverlay.className = "absolute top-20 left-6 rounded-2px border-2 border-solid border-black bg-paper-white px-3 py-1 text-sm z-40 shadow-brutal-sm";
         }
         console.log(`Status: ${message}`);
       }
@@ -546,6 +551,22 @@
       // Toggle audio settings menu
       function toggleAudioSettings() {
         audioSettingsMenu.classList.toggle('hidden');
+      }
+
+      // Mute/Unmute avatar audio
+      function toggleMute() {
+        isMuted = !isMuted;
+        mediaElement.muted = isMuted;
+        
+        if (isMuted) {
+          muteIcon.textContent = 'volume_off';
+          muteBtn.title = 'Unmute Avatar';
+        } else {
+          muteIcon.textContent = 'volume_up';
+          muteBtn.title = 'Mute Avatar';
+        }
+        
+        console.log(`Avatar audio ${isMuted ? 'muted' : 'unmuted'}`);
       }
 
       // Get session token from HeyGen
@@ -807,89 +828,194 @@
         }
       }
 
-      // Start recording
+      // Start recording with Deepgram live streaming
       async function startRecording() {
         try {
           if (isRecording || isProcessing) return;
+
+          // Validate Deepgram API key
+          if (!API_CONFIG.deepgramApiKey || API_CONFIG.deepgramApiKey === "") {
+            updateStatus("Deepgram API key not configured", true);
+            return;
+          }
 
           // Use existing mic stream
           if (!micStream) {
             micStream = await initializeMicrophone();
           }
 
-          mediaRecorder = new MediaRecorder(micStream, {
-            mimeType: 'audio/webm;codecs=opus'
-          });
-          audioChunks = [];
-
-          mediaRecorder.ondataavailable = (event) => {
-            if (event.data.size > 0) {
-              audioChunks.push(event.data);
-            }
-          };
-
-          mediaRecorder.onstop = async () => {
-            const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
-            await processAudio(audioBlob);
-          };
-
-          mediaRecorder.start();
+          // Reset accumulated transcript
+          accumulatedTranscript = "";
           isRecording = true;
 
-          recordingBtn.className = recordingBtn.className.replace('bg-blue-600 hover:bg-blue-700', 'bg-red-600 hover:bg-red-700');
+          console.log("Starting Deepgram live streaming...");
+
+          // STEP 1: Create a Deepgram client using the API key
+          const { createClient, LiveTranscriptionEvents } = deepgram;
+          const deepgramClient = createClient(API_CONFIG.deepgramApiKey);
+
+          // STEP 2: Create a live transcription connection
+          deepgramConnection = deepgramClient.listen.live({
+            model: "nova-3",
+            language: "en-US",
+            smart_format: true,
+            interim_results: true,
+            punctuate: true
+          });
+
+          // STEP 3: Listen for events from the live transcription connection
+          deepgramConnection.on(LiveTranscriptionEvents.Open, () => {
+            console.log("Deepgram connection opened - starting audio stream");
+            updateStatus("Streaming audio to Deepgram - speak now!");
+            
+            // STEP 4: Start streaming audio after connection opens
+            startMediaRecorderStream();
+          });
+
+          deepgramConnection.on(LiveTranscriptionEvents.Close, () => {
+            console.log("Deepgram connection closed");
+          });
+
+          deepgramConnection.on(LiveTranscriptionEvents.Transcript, (data) => {
+            console.log("Transcript data:", data);
+            
+            // Check for the correct data structure
+            if (data.channel && data.channel.alternatives && data.channel.alternatives[0]) {
+              const transcript = data.channel.alternatives[0].transcript;
+              const isFinal = data.is_final;
+              
+              if (transcript && transcript.trim() !== "") {
+                console.log(`Transcript (final: ${isFinal}): ${transcript}`);
+                
+                if (isFinal) {
+                  // Accumulate only final transcripts
+                  accumulatedTranscript += transcript + " ";
+                  transcriptText.textContent = `You said: "${accumulatedTranscript.trim()}"`;
+                } else {
+                  // Show interim results
+                  const fullText = accumulatedTranscript.trim() + " " + transcript;
+                  transcriptText.textContent = `Recording... "${fullText.trim()}"`;
+                }
+              }
+            }
+          });
+
+          deepgramConnection.on(LiveTranscriptionEvents.Metadata, (data) => {
+            console.log("Metadata:", data);
+          });
+
+          deepgramConnection.on(LiveTranscriptionEvents.Error, (err) => {
+            console.error("Deepgram error:", err);
+            updateStatus("Transcription error - check console", true);
+          });
+
+          // Update UI
+          recordingBtn.className = "btn-push flex-grow rounded-2px border-[3px] border-solid border-black bg-error-red py-3 text-center font-sans text-base font-bold text-white shadow-brutal";
           recordingText.textContent = "Stop Recording";
-          transcriptText.textContent = "Recording... Speak now";
-          updateStatus("Recording audio");
+          transcriptText.textContent = "Connecting to Deepgram...";
 
         } catch (error) {
           updateStatus("Failed to start recording", true);
           console.error("Recording error:", error);
+          isRecording = false;
+        }
+      }
+
+      // Stream audio from microphone using MediaRecorder
+      function startMediaRecorderStream() {
+        try {
+          console.log("Starting MediaRecorder audio stream...");
+          
+          // Create MediaRecorder to capture audio in chunks
+          mediaRecorder = new MediaRecorder(micStream, {
+            mimeType: 'audio/webm',
+            audioBitsPerSecond: 16000
+          });
+
+          // When audio data is available, send it to Deepgram
+          mediaRecorder.addEventListener('dataavailable', async (event) => {
+            if (event.data.size > 0 && deepgramConnection && isRecording) {
+              console.log(`Sending audio chunk: ${event.data.size} bytes`);
+              deepgramConnection.send(event.data);
+            }
+          });
+
+          mediaRecorder.addEventListener('start', () => {
+            console.log("MediaRecorder started");
+            transcriptText.textContent = "Recording... Speak now!";
+          });
+
+          mediaRecorder.addEventListener('stop', () => {
+            console.log("MediaRecorder stopped");
+          });
+
+          mediaRecorder.addEventListener('error', (event) => {
+            console.error("MediaRecorder error:", event.error);
+            updateStatus("Audio recording error", true);
+          });
+
+          // Start recording with 250ms chunks for real-time streaming
+          mediaRecorder.start(250);
+          console.log("MediaRecorder started with 250ms chunks");
+          
+        } catch (error) {
+          console.error("Failed to start MediaRecorder:", error);
+          updateStatus("Failed to start audio streaming", true);
         }
       }
 
       // Stop recording
-      function stopRecording() {
+      async function stopRecording() {
         if (!isRecording) return;
 
-        mediaRecorder.stop();
+        console.log("Stopping recording...");
         isRecording = false;
         isProcessing = true;
 
-        recordingBtn.className = recordingBtn.className.replace('bg-red-600 hover:bg-red-700', 'bg-gray-500');
+        // Stop MediaRecorder
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+          mediaRecorder = null;
+        }
+
+        // Close Deepgram connection
+        if (deepgramConnection) {
+          try {
+            console.log("Closing Deepgram connection...");
+            deepgramConnection.finish();
+            deepgramConnection = null;
+          } catch (error) {
+            console.error("Error closing Deepgram connection:", error);
+          }
+        }
+
+        recordingBtn.className = "btn-push flex-grow rounded-2px border-[3px] border-solid border-black bg-soft-gray py-3 text-center font-sans text-base font-bold text-mid-gray shadow-brutal";
         recordingBtn.disabled = true;
         recordingText.textContent = "Processing...";
-        transcriptText.textContent = "Processing audio, please wait...";
-        updateStatus("Processing audio");
+        transcriptText.textContent = "Processing your response...";
+        updateStatus("Processing transcript");
+
+        // Wait a moment for final transcripts to arrive
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        // Process the accumulated transcript
+        await processTranscript();
       }
 
-      // Process recorded audio
-      async function processAudio(audioBlob) {
+      // Process accumulated transcript from Deepgram
+      async function processTranscript() {
         try {
-          // Step 1: Transcribe audio using Faster Whisper
-          const formData = new FormData();
-          formData.append('audio', audioBlob, 'recording.wav');
+          const transcription = accumulatedTranscript.trim();
 
-          const transcribeResponse = await fetch('/api/transcribe_audio', {
-            method: 'POST',
-            body: formData
-          });
-
-          if (!transcribeResponse.ok) {
-            const errorData = await transcribeResponse.json();
-            throw new Error(errorData.error || 'Transcription failed');
-          }
-
-          const transcribeData = await transcribeResponse.json();
-          const transcription = transcribeData.transcription;
-
-          if (!transcription || transcription.trim() === '') {
+          if (!transcription || transcription === '') {
             throw new Error('No speech detected');
           }
 
+          console.log(`Final transcript: "${transcription}"`);
           transcriptText.textContent = `You said: "${transcription}"`;
           updateStatus("Getting AI response");
 
-          // Step 2: Send transcription to Gemini for response
+          // Send transcription to Gemini for response
           const voiceResponse = await fetch('/api/voice_response', {
             method: 'POST',
             headers: {
@@ -905,29 +1031,23 @@
           }
 
           const voiceData = await voiceResponse.json();
-          const geminiResponse = voiceData.gemini_response;
           const nextQuestion = voiceData.next_question;
 
-          // Step 3: Send Gemini's response to HeyGen avatar
-          await sendTextToAvatar(geminiResponse);
-
-          // Step 4: Wait a bit for the response, then send the next question
-          setTimeout(async () => {
-            await sendTextToAvatar(nextQuestion);
-            currentQuestion.textContent = nextQuestion;
-          }, 3000); // Wait 3 seconds for the response to be spoken
+          // Send the next question directly to HeyGen avatar
+          await sendTextToAvatar(nextQuestion);
+          currentQuestion.textContent = nextQuestion;
 
           updateStatus("Ready for next response");
 
         } catch (error) {
-          console.error('Audio processing error:', error);
-          updateStatus(error.message || "Failed to process audio", true);
-          transcriptText.textContent = "Error processing audio. Please try again.";
+          console.error('Transcript processing error:', error);
+          updateStatus(error.message || "Failed to process transcript", true);
+          transcriptText.textContent = "Error processing transcript. Please try again.";
         } finally {
           // Re-enable recording
           isProcessing = false;
           recordingBtn.disabled = false;
-          recordingBtn.className = recordingBtn.className.replace('bg-gray-500', 'bg-blue-600 hover:bg-blue-700');
+          recordingBtn.className = "btn-push flex-grow rounded-2px border-[3px] border-solid border-black bg-brutal-blue py-3 text-center font-sans text-base font-bold text-white shadow-brutal";
           recordingText.textContent = "Start Recording";
         }
       }
@@ -1030,6 +1150,7 @@
       recordingBtn.addEventListener('click', toggleRecording);
       audioSettingsBtn.addEventListener('click', toggleAudioSettings);
       applyAudioSettings.addEventListener('click', applyAudioDeviceSettings);
+      muteBtn.addEventListener('click', toggleMute);
 
       // Close audio settings menu when clicking outside
       document.addEventListener('click', (event) => {

@@ -2,329 +2,220 @@
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
-    <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
-    <link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900" onload="this.rel='stylesheet'" rel="stylesheet"/>
-    <title>Interview Summary</title>
-    <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Axione - Interview Results</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <style type="text/tailwindcss">
-        :root {
-            --primary-color: #7c3aed;
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&amp;family=Inter:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "paper-white": "#F8F7F4",
+                        "soft-gray": "#EDEBE7",
+                        "mid-gray": "#4A4A4A",
+                        "brutal-blue": "#1759FF",
+                        "error-red": "#E74141",
+                        "warning-yellow": "#FFC700",
+                        "success-green": "#00C48C",
+                    },
+                    fontFamily: {
+                        display: ["Lora", "serif"],
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        '2px': '2px',
+                    },
+                    boxShadow: {
+                        'brutal-lg': '8px 8px 0 0 #000',
+                        'brutal': '6px 6px 0 0 #000',
+                        'brutal-sm': '4px 4px 0 0 #000',
+                    },
+                },
+            },
         }
-        .transcript-bubble-interviewer {
-            background: linear-gradient(135deg, var(--primary-color) 0%, #9333ea 100%);
-            color: white;
-            border-radius: 18px 18px 18px 4px;
+    </script>
+    <style>
+        .btn-push {
+            transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
         }
-        .transcript-bubble-candidate {
-            background: #f3f4f6;
-            color: #1f2937;
-            border-radius: 18px 18px 4px 18px;
+        .btn-push:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0 0 #000;
         }
-        .summary-section {
-            scroll-margin-top: 100px;
+        .btn-push:active {
+            transform: translate(3px, 3px);
+            box-shadow: 3px 3px 0 0 #000;
         }
-
-        /* Enhanced prose styling for feedback */
-        .feedback-content h1, .feedback-content h2 {
-            color: var(--primary-color);
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-top: 1.5rem;
-            margin-bottom: 0.75rem;
-            border-bottom: 2px solid #e5e7eb;
-            padding-bottom: 0.5rem;
-        }
-
+        .feedback-content h1,
+        .feedback-content h2,
         .feedback-content h3 {
-            color: #374151;
-            font-size: 1.125rem;
+            font-family: 'Lora', serif;
             font-weight: 600;
-            margin-top: 1.25rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .feedback-content ul {
-            margin-left: 1rem;
-            list-style-type: disc;
-            margin-top: 0.5rem;
+            color: #000;
+            border-bottom: 2px solid #000;
+            padding-bottom: 0.25rem;
+            margin-top: 1.5rem;
             margin-bottom: 1rem;
         }
-
+        .feedback-content h1 {
+            font-size: 1.875rem;
+            line-height: 2.25rem;
+        }
+        .feedback-content h2 {
+            font-size: 1.5rem;
+            line-height: 2rem;
+        }
+        .feedback-content h3 {
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+        }
+        .feedback-content p {
+            font-family: 'Inter', sans-serif;
+            color: #4A4A4A;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        .feedback-content ul,
         .feedback-content ol {
-            margin-left: 1rem;
-            list-style-type: decimal;
-            margin-top: 0.5rem;
+            font-family: 'Inter', sans-serif;
+            color: #4A4A4A;
+            margin-left: 1.25rem;
             margin-bottom: 1rem;
         }
-
+        .feedback-content ul {
+            list-style-type: disc;
+        }
+        .feedback-content ol {
+            list-style-type: decimal;
+        }
         .feedback-content li {
             margin-bottom: 0.5rem;
-            line-height: 1.6;
-            padding-left: 0.25rem;
         }
-
-        .feedback-content p {
-            margin-bottom: 1rem;
-            line-height: 1.6;
-            color: #374151;
-        }
-
         .feedback-content strong {
-            color: var(--primary-color);
-            font-weight: 600;
+            color: #1759FF;
+            font-weight: 700;
         }
-
-        .feedback-content em {
-            font-style: italic;
-            color: #6b7280;
-        }
-
-        .feedback-content code {
-            background-color: #f3f4f6;
-            color: #374151;
-            padding: 0.125rem 0.25rem;
-            border-radius: 0.25rem;
-            font-size: 0.875rem;
-        }
-
         .feedback-content blockquote {
-            border-left: 4px solid var(--primary-color);
+            border-left: 4px solid #1759FF;
             padding-left: 1rem;
             margin: 1rem 0;
             font-style: italic;
-            color: #6b7280;
+        }
+        .feedback-content code {
+            background-color: #EDEBE7;
+            border: 2px dashed #000;
+            padding: 0.125rem 0.375rem;
+            font-family: monospace;
+            color: #000;
+            border-radius: 2px;
         }
     </style>
 </head>
-<body class="bg-gray-50">
-    <div class="relative flex size-full min-h-screen flex-col bg-gray-50 group/design-root overflow-x-hidden" style='font-family: Manrope, "Noto Sans", sans-serif;'>
-        <div class="layout-container flex h-full grow flex-col">
-            <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 px-10 py-4 bg-white">
-                <div class="flex items-center gap-4 text-gray-900">
-                    <span class="material-symbols-outlined text-3xl text-[var(--primary-color)]">psychology</span>
-                    <h2 class="text-gray-900 text-xl font-bold leading-tight tracking-[-0.015em]">Intervu.ai</h2>
+<body class="bg-paper-white font-sans text-base text-black">
+<header class="sticky top-0 z-50 flex items-center justify-between border-b-[3px] border-black bg-paper-white px-6 py-4">
+    <h2 class="font-display text-2xl font-bold text-black">Axione</h2>
+    <div id="clerk-user-button">
+        <div class="h-10 w-10 rounded-full border-2 border-black bg-soft-gray"></div>
+    </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-6 py-12 lg:py-16">
+    <div class="flex flex-col gap-10">
+        <div>
+            <p class="font-sans text-sm text-mid-gray">Dashboard / Interviews / Results</p>
+            <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+                <h1 class="font-display text-4xl font-semibold text-black lg:text-5xl">{{ session_title or 'Voice Interview Results' }}</h1>
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="window.print()" class="btn-push rounded-2px border-[3px] border-black bg-paper-white px-6 py-3 font-sans font-bold shadow-brutal">Export Results</button>
+                    <a href="/home" class="btn-push rounded-2px border-[3px] border-black bg-brutal-blue px-6 py-3 font-sans font-bold text-white shadow-brutal">Back to Dashboard</a>
                 </div>
-                <nav class="flex flex-1 justify-center gap-8">
-                    <a class="text-gray-600 hover:text-gray-900 text-sm font-medium leading-normal transition-colors" href="/home">Dashboard</a>
-                    <a class="text-[var(--primary-color)] text-sm font-semibold leading-normal" href="#">Interview Results</a>
-                </nav>
-                <div class="flex items-center gap-4">
-                    <button class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 w-10 bg-gray-100 text-gray-600 hover:text-gray-900 hover:bg-gray-200 transition-colors">
-                        <span class="material-symbols-outlined text-xl">notifications</span>
-                    </button>
-                    <div id="clerk-user-button"></div>
-                </div>
-            </header>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-2px border-2 border-solid border-black bg-paper-white p-4 shadow-brutal-sm">
+                <p class="font-sans text-4xl font-bold text-brutal-blue">{{ chat_history|length if chat_history else 0 }}</p>
+                <p class="mt-1 font-sans font-medium text-mid-gray">Questions Asked</p>
+            </div>
+            <div class="rounded-2px border-2 border-solid border-black bg-paper-white p-4 shadow-brutal-sm">
+                <p class="font-sans text-4xl font-bold text-brutal-blue">~{{ (chat_history|length * 2) if chat_history else 0 }}m</p>
+                <p class="mt-1 font-sans font-medium text-mid-gray">Total Duration</p>
+            </div>
+            <div class="rounded-2px border-2 border-solid border-black bg-paper-white p-4 shadow-brutal-sm">
+                <p class="font-sans text-4xl font-bold text-brutal-blue">Voice</p>
+                <p class="mt-1 font-sans font-medium text-mid-gray">Interview Type</p>
+            </div>
+            <div class="rounded-2px border-2 border-solid border-black bg-paper-white p-4 shadow-brutal-sm">
+                <p class="font-sans text-4xl font-bold text-brutal-blue">Complete</p>
+                <p class="mt-1 font-sans font-medium text-mid-gray">Status</p>
+            </div>
+        </div>
 
-            <main class="px-10 md:px-20 lg:px-40 flex flex-1 justify-center py-10">
-                <div class="layout-content-container flex flex-col max-w-6xl flex-1 gap-8">
-                    <!-- Breadcrumb -->
-                    <div class="flex flex-wrap gap-2 items-center text-sm font-medium">
-                        <a class="text-gray-500 hover:text-gray-900 transition-colors" href="/home">Dashboard</a>
-                        <span class="text-gray-400">/</span>
-                        <span class="text-gray-900">Interview Results</span>
-                    </div>
-
-                    <!-- Header Section -->
-                    <div class="flex flex-wrap justify-between items-start gap-4">
-                        <div class="flex flex-col gap-2">
-                            <h1 class="text-gray-900 tracking-tight text-4xl font-bold leading-tight">{{ session_title or 'Voice Interview Results' }}</h1>
-                            <p class="text-gray-600 text-base font-normal leading-normal">
-                                Review your complete interview transcript and detailed performance feedback.
-                            </p>
-                        </div>
-                        <div class="flex gap-3">
-                            <button onclick="window.print()" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 px-6 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-bold leading-normal tracking-[0.015em] transition-all">
-                                <span class="material-symbols-outlined mr-2">print</span>
-                                <span class="truncate">Export Results</span>
-                            </button>
-                            <a href="/home" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 px-6 bg-[var(--primary-color)] text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-opacity-90 transition-all shadow-lg">
-                                <span class="material-symbols-outlined mr-2">home</span>
-                                <span class="truncate">Back to Dashboard</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Quick Stats -->
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                        <div class="bg-white p-6 rounded-2xl border border-gray-200 text-center">
-                            <div class="text-2xl font-bold text-[var(--primary-color)] mb-1">{{ chat_history|length if chat_history else 0 }}</div>
-                            <div class="text-sm text-gray-600">Questions Asked</div>
-                        </div>
-                        <div class="bg-white p-6 rounded-2xl border border-gray-200 text-center">
-                            <div class="text-2xl font-bold text-[var(--primary-color)] mb-1">~{{ (chat_history|length * 2) if chat_history else 0 }} min</div>
-                            <div class="text-sm text-gray-600">Interview Duration</div>
-                        </div>
-                        <div class="bg-white p-6 rounded-2xl border border-gray-200 text-center">
-                            <div class="text-2xl font-bold text-green-600 mb-1">Voice</div>
-                            <div class="text-sm text-gray-600">Interview Type</div>
-                        </div>
-                        <div class="bg-white p-6 rounded-2xl border border-gray-200 text-center">
-                            <div class="text-2xl font-bold text-blue-600 mb-1">Complete</div>
-                            <div class="text-sm text-gray-600">Status</div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        <!-- Interview Transcript -->
-                        <div class="lg:order-1">
-                            <section class="bg-white p-6 rounded-2xl border border-gray-200 h-fit">
-                                <div class="flex items-center gap-3 mb-6">
-                                    <span class="material-symbols-outlined text-2xl text-[var(--primary-color)]">chat</span>
-                                    <h2 class="text-gray-900 text-2xl font-bold leading-tight tracking-[-0.015em]">Interview Transcript</h2>
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
+            <div class="rounded-2px border-[3px] border-solid border-black bg-paper-white p-6 shadow-brutal-lg lg:p-8">
+                <h2 class="font-display text-3xl font-semibold text-black">Interview Transcript</h2>
+                <div class="mt-6 space-y-4 font-sans text-sm max-h-[600px] overflow-y-auto pr-2" id="transcriptContainer">
+                    {% if chat_history and chat_history|length > 0 %}
+                        {% for exchange in chat_history %}
+                            <div class="flex max-w-[85%] flex-col items-start">
+                                <div class="rounded-[18px_18px_18px_2px] border-2 border-solid border-black bg-black p-4 text-paper-white">
+                                    <p>{{ exchange.question }}</p>
                                 </div>
-
-                                <div class="space-y-4 max-h-[600px] overflow-y-auto pr-2" id="transcriptContainer">
-                                    {% if chat_history and chat_history|length > 0 %}
-                                        {% for exchange in chat_history %}
-                                            <!-- Interviewer Question -->
-                                            <div class="flex gap-3 mb-4">
-                                                <div class="flex-shrink-0">
-                                                    <div class="w-8 h-8 rounded-full bg-[var(--primary-color)] flex items-center justify-center">
-                                                        <span class="material-symbols-outlined text-white text-sm">psychology</span>
-                                                    </div>
-                                                </div>
-                                                <div class="flex-1">
-                                                    <div class="transcript-bubble-interviewer p-4 mb-2">
-                                                        <div class="font-semibold text-sm mb-1 opacity-90">AI Interviewer</div>
-                                                        <p class="text-sm leading-relaxed">{{ exchange.question }}</p>
-                                                    </div>
-                                                    {% if exchange.response %}
-                                                        <div class="transcript-bubble-interviewer p-3 ml-4 text-sm opacity-70">
-                                                            <em>"{{ exchange.response }}"</em>
-                                                        </div>
-                                                    {% endif %}
-                                                </div>
-                                            </div>
-
-                                            <!-- Candidate Response -->
-                                            <div class="flex gap-3 mb-6 justify-end">
-                                                <div class="flex-1 flex justify-end">
-                                                    <div class="transcript-bubble-candidate p-4 max-w-[85%]">
-                                                        <div class="font-semibold text-sm mb-1 text-right text-gray-600">Your Response</div>
-                                                        <p class="text-sm leading-relaxed">{{ exchange.answer }}</p>
-                                                    </div>
-                                                </div>
-                                                <div class="flex-shrink-0">
-                                                    <div class="w-8 h-8 rounded-full bg-gray-400 flex items-center justify-center">
-                                                        <span class="material-symbols-outlined text-white text-sm">person</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        {% endfor %}
-                                    {% else %}
-                                        <div class="text-center py-8">
-                                            <span class="material-symbols-outlined text-4xl text-gray-400 mb-4 block">chat</span>
-                                            <h3 class="text-lg font-medium text-gray-900 mb-2">No Transcript Available</h3>
-                                            <p class="text-gray-600">The interview transcript could not be loaded.</p>
-                                        </div>
-                                    {% endif %}
-                                </div>
-
-                                <!-- Transcript Controls -->
-                                <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
-                                    <div class="text-sm text-gray-500">
-                                        <span class="material-symbols-outlined text-xs align-middle mr-1">schedule</span>
-                                        {% if chat_history and chat_history|length > 0 %}
-                                            {% set last_exchange = chat_history[-1] %}
-                                            {% if last_exchange.timestamp %}
-                                                {{ last_exchange.timestamp.split('T')[0] }}
-                                            {% else %}
-                                                N/A
-                                            {% endif %}
-                                        {% else %}
-                                            N/A
-                                        {% endif %}
-                                    </div>
-                                    <button onclick="toggleTranscriptExpand()" class="text-[var(--primary-color)] hover:text-[#6d28d9] text-sm font-medium" id="expandButton">
-                                        <span class="material-symbols-outlined text-sm align-middle mr-1">expand_more</span>
-                                        Expand All
-                                    </button>
-                                </div>
-                            </section>
-                        </div>
-
-                        <!-- Interview Feedback -->
-                        <div class="lg:order-2">
-                            <section class="bg-white p-6 rounded-2xl border border-gray-200 sticky top-6">
-                                <div class="flex items-center gap-3 mb-6">
-                                    <span class="material-symbols-outlined text-2xl text-green-600">analytics</span>
-                                    <h2 class="text-gray-900 text-2xl font-bold leading-tight tracking-[-0.015em]">Performance Feedback</h2>
-                                </div>
-
-                                <div class="max-w-none">
-                                    {% if summary %}
-                                        <div class="space-y-4 max-h-[600px] overflow-y-auto pr-2 feedback-content">
-                                            <div id="feedback-markdown"></div>
-                                        </div>
-                                    {% else %}
-                                        <div class="text-center py-8">
-                                            <span class="material-symbols-outlined text-4xl text-gray-400 mb-4 block">analytics</span>
-                                            <h3 class="text-lg font-medium text-gray-900 mb-2">Generating Feedback</h3>
-                                            <p class="text-gray-600 mb-4">Your detailed performance analysis is being prepared.</p>
-                                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--primary-color)] mx-auto"></div>
-                                        </div>
-                                    {% endif %}
-                                </div>
-
-                                <!-- Feedback Controls -->
-                                <div class="mt-4 pt-4 border-t border-gray-100">
-                                    <button onclick="toggleFeedbackExpand()" class="w-full text-[var(--primary-color)] hover:text-[#6d28d9] text-sm font-medium py-2" id="feedbackExpandButton">
-                                        <span class="material-symbols-outlined text-sm align-middle mr-1">expand_more</span>
-                                        Show Full Feedback
-                                    </button>
-                                </div>
-                            </section>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="bg-white p-6 rounded-2xl border border-gray-200 mt-8">
-                        <div class="flex flex-col sm:flex-row gap-4 justify-between items-center">
-                            <div class="text-center sm:text-left">
-                                <h3 class="text-lg font-bold text-gray-900 mb-1">Ready to improve your interview skills?</h3>
-                                <p class="text-sm text-gray-600">Take another practice interview or save these results for later review.</p>
                             </div>
-                            <div class="flex gap-3 flex-wrap justify-center">
-                                <a href="/home" class="flex items-center gap-2 px-6 py-3 bg-[var(--primary-color)] hover:bg-[#6d28d9] text-white rounded-full font-bold text-sm transition-colors">
-                                    <span class="material-symbols-outlined">play_arrow</span>
-                                    New Interview
-                                </a>
-                                <button onclick="downloadResults()" class="flex items-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full font-bold text-sm transition-colors">
-                                    <span class="material-symbols-outlined">download</span>
-                                    Download PDF
-                                </button>
-                                <button onclick="shareResults()" class="flex items-center gap-2 px-6 py-3 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-full font-bold text-sm transition-colors">
-                                    <span class="material-symbols-outlined">share</span>
-                                    Share Results
-                                </button>
+                            <div class="flex max-w-[85%] flex-col items-end self-end ml-auto">
+                                <div class="rounded-[18px_18px_2px_18px] border-2 border-solid border-black bg-soft-gray p-4 text-black">
+                                    <p>{{ exchange.answer }}</p>
+                                </div>
                             </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-8">
+                            <h3 class="text-lg font-medium text-black mb-2">No Transcript Available</h3>
+                            <p class="text-mid-gray">The interview transcript could not be loaded.</p>
                         </div>
-                    </div>
-
-                    <!-- Footer Info -->
-                    <div class="text-center py-6 text-sm text-gray-500 border-t border-gray-200">
-                        <p>Interview completed on
-                            {% if chat_history and chat_history|length > 0 %}
-                                {% set last_exchange = chat_history[-1] %}
-                                {% if last_exchange.timestamp %}
-                                    {{ last_exchange.timestamp.split('T')[0] }}
-                                {% else %}
-                                    Unknown Date
-                                {% endif %}
-                            {% else %}
-                                Unknown Date
-                            {% endif %}
-                            • Powered by Voice Interview Prep •
-                           <a href="/home" class="text-[var(--primary-color)] hover:underline">Practice Again</a>
-                        </p>
-                    </div>
+                    {% endif %}
                 </div>
-            </main>
+            </div>
+            <div class="rounded-2px border-[3px] border-solid border-black bg-paper-white p-6 shadow-brutal-lg lg:p-8">
+                <h2 class="font-display text-3xl font-semibold text-black">Performance Feedback</h2>
+                <div class="feedback-content mt-6 max-h-[600px] overflow-y-auto pr-2">
+                    {% if summary %}
+                        <div id="feedback-markdown"></div>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <h3 class="text-lg font-medium text-black mb-2">Generating Feedback</h3>
+                            <p class="text-mid-gray mb-4">Your detailed performance analysis is being prepared.</p>
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-brutal-blue mx-auto"></div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<div class="mt-16 border-y-[3px] border-black bg-soft-gray py-12">
+    <div class="mx-auto max-w-7xl px-6">
+        <div class="flex flex-col items-center text-center">
+            <h3 class="font-sans text-2xl font-bold text-black lg:text-3xl">Ready for the Next Challenge?</h3>
+            <p class="mt-2 max-w-2xl font-sans text-mid-gray">Practice makes perfect. Start a new mock interview to hone your skills, or share these results with a mentor for feedback.</p>
+            <div class="mt-8 flex flex-wrap justify-center gap-4">
+                <a href="/home" class="btn-push rounded-2px border-[3px] border-black bg-brutal-blue px-6 py-3 font-sans font-bold text-white shadow-brutal">New Interview</a>
+                <button onclick="downloadResults()" class="btn-push rounded-2px border-[3px] border-black bg-paper-white px-6 py-3 font-sans font-bold shadow-brutal">Download PDF</button>
+                <button onclick="shareResults()" class="btn-push rounded-2px border-[3px] border-black bg-paper-white px-6 py-3 font-sans font-bold shadow-brutal">Share Results</button>
+            </div>
         </div>
     </div>
+</div>
+
+<footer class="border-t-[3px] border-black bg-paper-white">
+    <div class="mx-auto max-w-7xl px-6 py-8 text-center">
+        <p class="font-sans text-sm text-mid-gray">© 2024 Axione. All rights reserved.</p>
+    </div>
+</footer>
 
     <!-- Initialize Clerk -->
     <script
@@ -347,6 +238,9 @@
         window.addEventListener('load', async function () {
             try {
                 await Clerk.load();
+
+                // Wait a bit for Clerk session to fully initialize
+                await new Promise(resolve => setTimeout(resolve, 300));
 
                 // Check if user is authenticated
                 if (!Clerk.user) {
@@ -441,44 +335,10 @@
             }
 
             // Add smooth scrolling behavior
-            transcriptContainer.style.scrollBehavior = 'smooth';
+            if (transcriptContainer) {
+                transcriptContainer.style.scrollBehavior = 'smooth';
+            }
         });
-
-        // Toggle transcript expansion
-        function toggleTranscriptExpand() {
-            const container = document.getElementById('transcriptContainer');
-            const button = document.getElementById('expandButton');
-
-            if (!transcriptExpanded) {
-                container.style.maxHeight = 'none';
-                container.classList.remove('overflow-y-auto');
-                button.innerHTML = '<span class="material-symbols-outlined text-sm align-middle mr-1">expand_less</span>Collapse';
-                transcriptExpanded = true;
-            } else {
-                container.style.maxHeight = '600px';
-                container.classList.add('overflow-y-auto');
-                button.innerHTML = '<span class="material-symbols-outlined text-sm align-middle mr-1">expand_more</span>Expand All';
-                transcriptExpanded = false;
-            }
-        }
-
-        // Toggle feedback expansion
-        function toggleFeedbackExpand() {
-            const container = document.querySelector('.feedback-content');
-            const button = document.getElementById('feedbackExpandButton');
-
-            if (!feedbackExpanded) {
-                container.style.maxHeight = 'none';
-                container.classList.remove('overflow-y-auto');
-                button.innerHTML = '<span class="material-symbols-outlined text-sm align-middle mr-1">expand_less</span>Show Less';
-                feedbackExpanded = true;
-            } else {
-                container.style.maxHeight = '600px';
-                container.classList.add('overflow-y-auto');
-                button.innerHTML = '<span class="material-symbols-outlined text-sm align-middle mr-1">expand_more</span>Show Full Feedback';
-                feedbackExpanded = false;
-            }
-        }
 
         // Download results as PDF (placeholder - you'd implement actual PDF generation)
         function downloadResults() {
@@ -505,24 +365,30 @@
         // Handle print styles
         window.addEventListener('beforeprint', function() {
             // Remove max-height constraints for printing
-            document.querySelectorAll('.max-h-\\[600px\\]').forEach(el => {
-                el.style.maxHeight = 'none';
-                el.style.overflow = 'visible';
-            });
-            document.querySelector('.sticky').style.position = 'static';
+            const transcriptContainer = document.getElementById('transcriptContainer');
+            const feedbackContent = document.querySelector('.feedback-content');
+            if (transcriptContainer) {
+                transcriptContainer.style.maxHeight = 'none';
+                transcriptContainer.style.overflow = 'visible';
+            }
+            if (feedbackContent) {
+                feedbackContent.style.maxHeight = 'none';
+                feedbackContent.style.overflow = 'visible';
+            }
         });
 
         window.addEventListener('afterprint', function() {
             // Restore max-height constraints after printing
-            if (!transcriptExpanded) {
-                document.getElementById('transcriptContainer').style.maxHeight = '600px';
-                document.getElementById('transcriptContainer').style.overflow = 'auto';
+            const transcriptContainer = document.getElementById('transcriptContainer');
+            const feedbackContent = document.querySelector('.feedback-content');
+            if (transcriptContainer && !transcriptExpanded) {
+                transcriptContainer.style.maxHeight = '600px';
+                transcriptContainer.style.overflow = 'auto';
             }
-            if (!feedbackExpanded) {
-                document.querySelector('.feedback-content').style.maxHeight = '600px';
-                document.querySelector('.feedback-content').style.overflow = 'auto';
+            if (feedbackContent && !feedbackExpanded) {
+                feedbackContent.style.maxHeight = '600px';
+                feedbackContent.style.overflow = 'auto';
             }
-            document.querySelector('.sticky').style.position = 'sticky';
         });
 
         // Add loading animation for feedback if it's being generated
@@ -536,15 +402,11 @@
 
     <style>
         @media print {
-            .sticky { position: static !important; }
-            .max-h-\[600px\] { max-height: none !important; overflow: visible !important; }
-            .overflow-y-auto { overflow: visible !important; }
-            header, .no-print, button { display: none !important; }
-            .grid { display: block !important; }
-            .lg\:order-2 { order: 1 !important; page-break-before: always; }
-            .lg\:order-1 { order: 2 !important; }
+            header, footer, button { display: none !important; }
             body { background: white !important; }
-            .bg-gray-50 { background: white !important; }
+            .shadow-brutal-lg, .shadow-brutal, .shadow-brutal-sm {
+                box-shadow: none !important;
+            }
         }
 
         /* Custom scrollbar styling */
@@ -553,49 +415,18 @@
         }
 
         .overflow-y-auto::-webkit-scrollbar-track {
-            background: #f3f4f6;
+            background: #EDEBE7;
             border-radius: 3px;
         }
 
         .overflow-y-auto::-webkit-scrollbar-thumb {
-            background: #d1d5db;
+            background: #4A4A4A;
             border-radius: 3px;
         }
 
         .overflow-y-auto::-webkit-scrollbar-thumb:hover {
-            background: #9ca3af;
+            background: #000;
         }
-
-        /* Transcript bubble animations */
-        .transcript-bubble-interviewer, .transcript-bubble-candidate {
-            transition: all 0.2s ease-in-out;
-        }
-
-        .transcript-bubble-interviewer:hover, .transcript-bubble-candidate:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Loading animation */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .space-y-4 > div {
-            animation: fadeInUp 0.5s ease-out forwards;
-        }
-
-        .space-y-4 > div:nth-child(2) { animation-delay: 0.1s; }
-        .space-y-4 > div:nth-child(3) { animation-delay: 0.2s; }
-        .space-y-4 > div:nth-child(4) { animation-delay: 0.3s; }
-        .space-y-4 > div:nth-child(5) { animation-delay: 0.4s; }
     </style>
 
 </body>

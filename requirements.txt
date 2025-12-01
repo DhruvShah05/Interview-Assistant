@@ -2,8 +2,9 @@ Flask
 Flask-PyMongo
 Authlib
 python-dotenv
-PyPDF2
 google-genai
-faster-whisper
 flask_mail
-assemblyai
+pyjwt
+requests
+werkzeug
+supabase

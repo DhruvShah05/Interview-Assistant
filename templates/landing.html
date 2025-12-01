@@ -1,40 +1,64 @@
 <!DOCTYPE html>
-<html><head>
+<html class="light" lang="en">
+<head>
 <meta charset="utf-8"/>
-<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
-<link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Manrope%3Awght%40400%3B500%3B700%3B800&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900" onload="this.rel='stylesheet'" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
-<title>Intervu.ai - AI Video Interview Software</title>
-<link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Axione - The AI Interview That Thinks Like a Human</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<style type="text/tailwindcss">
-      :root {
-        --primary-color: #53d22d;
-      }
-    </style>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Lora:wght@600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "paper-white": "#F8F7F4",
+            "soft-gray": "#EDEBE7",
+            "brutal-blue": "#1759FF",
+            "mid-gray": "#4A4A4A"
+          },
+          fontFamily: {
+            display: ["Lora", "serif"],
+            sans: ["Inter", "sans-serif"]
+          },
+          borderRadius: {
+            "2px": "2px"
+          },
+          boxShadow: {
+            brutal: '6px 6px 0 0 #000',
+            brutal_lg: '8px 8px 0 0 #000',
+          }
+        },
+      },
+    }
+  </script>
 <style>
-    /* Loading Spinner */
-    .loading-spinner {
-        display: inline-block;
-        width: 20px;
-        height: 20px;
-        border: 3px solid #f3f3f3;
-        border-top: 3px solid #3498db;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.08) 1px, transparent 0);
+      background-size: 8px 8px;
+      pointer-events: none;
+      z-index: 100;
     }
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
+    .btn-hover {
+        transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
     }
-
-    /* Glass effect for navigation */
-    .glass-effect {
-        backdrop-filter: blur(20px);
-        background: rgba(17, 24, 18, 0.9);
-        border: 1px solid rgba(83, 210, 45, 0.2);
+    .btn-hover:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 8px 8px 0 0 #000;
     }
-
+    .btn-hover:active {
+        transform: translate(3px, 3px);
+        box-shadow: 3px 3px 0 0 #000;
+    }
+    
     /* Clerk modal overlay */
     .clerk-modal-overlay {
         position: fixed;
@@ -55,207 +79,136 @@
         opacity: 1;
         visibility: visible;
     }
-
-    /* YouTube video responsive */
-    .video-container {
-        position: relative;
-        width: 100%;
-        height: 0;
-        padding-bottom: 56.25%; /* 16:9 aspect ratio */
-        background: rgba(0, 0, 0, 0.1);
-        border-radius: 1rem;
-        overflow: hidden;
-    }
-
-    .video-container iframe {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border: none;
-        border-radius: 1rem;
-    }
-
-    /* Play button overlay */
-    .play-overlay {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background: rgba(0, 0, 0, 0.7);
-        border-radius: 50%;
-        width: 80px;
-        height: 80px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        z-index: 10;
-    }
-
-    .play-overlay:hover {
-        background: rgba(0, 0, 0, 0.8);
-        transform: translate(-50%, -50%) scale(1.1);
-    }
-
-    .play-overlay.hidden {
-        display: none;
-    }
-
-    /* Smooth transitions */
-    .transition-all {
-        transition: all 0.3s ease;
-    }
-</style>
+  </style>
 </head>
-<body class="relative flex size-full min-h-screen flex-col bg-[#111812] dark group/design-root overflow-x-hidden" style='font-family: Manrope, "Noto Sans", sans-serif;'>
-
-<!-- Loading Screen -->
-<div id="loadingScreen" class="fixed inset-0 bg-[#111812] z-50 flex items-center justify-center">
-    <div class="text-center">
-        <div class="loading-spinner mx-auto mb-4"></div>
-        <p class="text-slate-300">Loading...</p>
-    </div>
-</div>
+<body class="bg-paper-white font-sans text-mid-gray relative">
 
 <!-- Clerk Sign In Modal Overlay -->
 <div id="signInModalOverlay" class="clerk-modal-overlay">
     <div id="clerk-signin"></div>
 </div>
 
-<div class="layout-container flex h-full grow flex-col">
-<header class="fixed top-0 w-full z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#2a3826] px-10 py-4 glass-effect">
-<div class="flex items-center gap-3 text-white">
-<svg class="size-7 text-[var(--primary-color)]" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-<path clip-rule="evenodd" d="M24 4H6V17.3333V30.6667H24V44H42V30.6667V17.3333H24V4Z" fill="currentColor" fill-rule="evenodd"></path>
-</svg>
-<h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">Intervu.ai</h2>
+<div class="flex flex-col" id="root">
+<!-- Header / TopNavBar -->
+<header class="fixed top-0 left-0 right-0 z-50 w-full bg-paper-white border-b-[3px] border-solid border-black">
+<div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
+<div class="flex items-center">
+<h2 class="font-display text-2xl font-semibold leading-tight tracking-tight text-black">Axione</h2>
 </div>
-<nav class="flex items-center gap-8 text-sm font-medium leading-normal text-slate-300">
-<a class="transition-colors hover:text-white" href="#features">Features</a>
-<a class="transition-colors hover:text-white" href="#how-it-works">How it Works</a>
-<a class="transition-colors hover:text-white" href="#pricing">Pricing</a>
-<a class="transition-colors hover:text-white" href="#contact">Contact</a>
+<div class="flex items-center gap-8">
+<nav class="hidden items-center gap-8 md:flex">
+<a class="text-base font-medium text-black hover:text-brutal-blue" href="#features">Features</a>
+<a class="text-base font-medium text-black hover:text-brutal-blue" href="#how-it-works">How It Works</a>
 </nav>
-<div class="flex flex-1 items-center justify-end gap-4">
-<button id="signInBtn" class="text-sm font-medium leading-normal text-slate-300 transition-colors hover:text-white">Sign in</button>
-<button id="tryNowBtn" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 px-5 bg-[var(--primary-color)] text-[#111812] text-sm font-bold leading-normal tracking-[0.015em] transition-transform hover:scale-105">
-<span class="truncate">Get Started</span>
+<button id="loginBtn" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-2px border-[3px] border-solid border-black bg-brutal-blue px-6 py-2 text-base font-bold text-white shadow-brutal btn-hover">
+<span class="truncate">Log In</span>
 </button>
+</div>
 </div>
 </header>
-
-<main class="flex flex-1 flex-col items-center pt-20">
-<section class="flex w-full max-w-6xl flex-col items-center gap-16 px-4 py-20 text-center sm:py-32">
-<div class="flex flex-col items-center gap-6">
-<h1 class="text-5xl font-extrabold leading-tight tracking-tighter text-white sm:text-6xl md:text-7xl">Ace Your Next Interview with Intervu.ai</h1>
-<p class="max-w-2xl text-lg text-slate-300 sm:text-xl">Practice makes perfect. Get personalized feedback and improve your interview skills with our AI-powered platform.</p>
-</div>
-<button id="tryNowHeroBtn" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 px-6 bg-[var(--primary-color)] text-[#111812] text-base font-bold leading-normal tracking-[0.015em] transition-transform hover:scale-105">
-<span class="truncate">Start Your Free Trial</span>
+<main class="w-full">
+<!-- HeroSection -->
+<section class="mx-auto max-w-7xl px-6 pt-40 pb-32 text-center lg:px-8">
+<div class="mx-auto max-w-4xl">
+<h1 class="font-display text-4xl font-semibold leading-tight tracking-tight text-black sm:text-5xl md:text-[3.5rem]">The AI Interview That Thinks Like a Human.</h1>
+<p class="mt-6 text-lg font-normal leading-relaxed text-mid-gray">Practice for your real-world technical interviews with an AI that analyzes your resume, asks dynamic questions, and provides instant, actionable feedback.</p>
+<div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+<button id="startInterviewBtn" class="flex w-full cursor-pointer items-center justify-center rounded-2px border-[3px] border-solid border-black bg-brutal-blue px-8 py-3 text-base font-bold text-white shadow-brutal btn-hover sm:w-auto">
+<span class="truncate">Start Interview Now</span>
 </button>
-</section>
-
-<section class="w-full max-w-6xl px-4 pb-20 sm:pb-32">
-<div class="relative flex aspect-video w-full items-center justify-center rounded-2xl bg-cover bg-center shadow-2xl" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDpKN6FclQGwI2vOh7J2z9r0GcBifaBsTSvGOcyASVQvus18TuV7AvDepVVtSq9EOUq1oL3PjT8B2PLsV4w0jm2bAapGC9etwH8rVKUUquAhRgsspTn4IRdU6aVUjCt_NpSCutYNH-C2Ede2mW20au6rQCHU8Dui4DY9H05pEcgzFcqaoPNxhGmA_PzsQ7xTtytKnz0EBj01sQhgtqzH6G_u-5iZZJaa871V2AajLQOkmt9B-Q9ddnQybDq5-aX_omIUUN-jx7IwK4");'>
-<!-- YouTube Video Container -->
-<div id="videoContainer" class="video-container absolute inset-0">
-    <!-- Play button overlay -->
-    <div id="playOverlay" class="play-overlay">
-        <span class="material-symbols-outlined text-5xl text-white"> play_arrow </span>
-    </div>
-    <!-- YouTube iframe will be inserted here -->
+<button id="learnMoreBtn" class="flex w-full cursor-pointer items-center justify-center rounded-2px border-[3px] border-solid border-black bg-paper-white px-8 py-3 text-base font-bold text-black shadow-brutal btn-hover sm:w-auto">
+<span class="truncate">Learn How It Works</span>
+</button>
 </div>
 </div>
 </section>
-
-<section id="features" class="w-full max-w-6xl px-4 pb-20 sm:pb-32">
-<div class="flex flex-col gap-12">
-<div class="flex flex-col gap-4 text-center">
-<h2 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Why Choose Intervu.ai?</h2>
-<p class="text-lg text-slate-300 sm:text-xl">Our platform offers a comprehensive suite of tools to help you prepare for your next interview.</p>
-</div>
+<!-- FeatureSection -->
+<section class="w-full border-y-[3px] border-solid border-black bg-soft-gray py-24 sm:py-32" id="features">
+<div class="mx-auto max-w-7xl px-6 lg:px-8">
 <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
-<div class="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#1a2418] p-6 text-center transition-all hover:border-[var(--primary-color)]/50 hover:bg-[#202d1d]">
-<div class="mx-auto flex size-12 items-center justify-center rounded-full bg-[var(--primary-color)] text-[#111812]">
-<span class="material-symbols-outlined"> trending_up </span>
-</div>
+<div class="flex flex-col gap-4 rounded-2px border-[3px] border-solid border-black bg-paper-white p-6 shadow-brutal btn-hover">
+<span class="material-symbols-outlined text-4xl text-black">mic</span>
 <div class="flex flex-col gap-2">
-<h3 class="text-xl font-bold text-white">Personalized Feedback</h3>
-<p class="text-slate-300">Receive detailed feedback on your performance, including areas for improvement and strengths to leverage.</p>
+<h3 class="font-display text-xl font-semibold text-black sm:text-2xl">Voice Intelligence</h3>
+<p class="text-base leading-relaxed text-mid-gray">Our AI understands your spoken answers, analyzing clarity, confidence, and articulation.</p>
 </div>
 </div>
-<div class="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#1a2418] p-6 text-center transition-all hover:border-[var(--primary-color)]/50 hover:bg-[#202d1d]">
-<div class="mx-auto flex size-12 items-center justify-center rounded-full bg-[var(--primary-color)] text-[#111812]">
-<span class="material-symbols-outlined"> groups </span>
-</div>
+<div class="flex flex-col gap-4 rounded-2px border-[3px] border-solid border-black bg-paper-white p-6 shadow-brutal btn-hover">
+<span class="material-symbols-outlined text-4xl text-black">description</span>
 <div class="flex flex-col gap-2">
-<h3 class="text-xl font-bold text-white">Realistic Simulations</h3>
-<p class="text-slate-300">Experience realistic interview scenarios that mimic real-world interviews, helping you build confidence.</p>
+<h3 class="font-display text-xl font-semibold text-black sm:text-2xl">Resume-Aware AI</h3>
+<p class="text-base leading-relaxed text-mid-gray">Upload your resume and the AI will tailor questions based on your specific experience and skills.</p>
 </div>
 </div>
-<div class="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#1a2418] p-6 text-center transition-all hover:border-[var(--primary-color)]/50 hover:bg-[#202d1d]">
-<div class="mx-auto flex size-12 items-center justify-center rounded-full bg-[var(--primary-color)] text-[#111812]">
-<span class="material-symbols-outlined"> schedule </span>
-</div>
+<div class="flex flex-col gap-4 rounded-2px border-[3px] border-solid border-black bg-paper-white p-6 shadow-brutal btn-hover">
+<span class="material-symbols-outlined text-4xl text-black">analytics</span>
 <div class="flex flex-col gap-2">
-<h3 class="text-xl font-bold text-white">Time-Efficient Preparation</h3>
-<p class="text-slate-300">Maximize your preparation time with targeted practice sessions and efficient feedback loops.</p>
+<h3 class="font-display text-xl font-semibold text-black sm:text-2xl">In-Depth Analysis</h3>
+<p class="text-base leading-relaxed text-mid-gray">Receive instant, actionable feedback on your performance, with clear metrics and suggestions for improvement.</p>
 </div>
 </div>
 </div>
 </div>
 </section>
-
-<!-- CTA Section -->
-<section class="w-full py-20 bg-gradient-to-r from-[var(--primary-color)] to-green-600 relative overflow-hidden">
-<div class="absolute inset-0 bg-black opacity-10"></div>
-<div class="container mx-auto px-6 text-center relative z-10">
-<h2 class="text-4xl lg:text-5xl font-bold text-[#111812] mb-6">
-Ready to Transform Your Interview Skills?
-</h2>
-<p class="text-xl text-[#111812] mb-8 max-w-2xl mx-auto opacity-90">
-Join thousands of professionals already using Intervu.ai to ace their interviews and land their dream jobs.
-</p>
-<button id="tryNowCtaBtn" class="px-12 py-6 bg-[#111812] text-[var(--primary-color)] font-bold text-xl rounded-2xl transform hover:scale-105 transition-all duration-300 shadow-2xl">
-Start Your Free Trial Today
-</button>
+<!-- "How It Works" Section -->
+<section class="w-full bg-paper-white py-24 sm:py-32" id="how-it-works">
+<div class="mx-auto max-w-7xl px-6 lg:px-8">
+<div class="text-center">
+<h2 class="font-display text-3xl font-semibold leading-tight tracking-tight text-black sm:text-4xl">How It Works</h2>
+</div>
+<div class="mt-20 grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-2 lg:grid-cols-4">
+<!-- Step 1 -->
+<div class="relative flex flex-col items-center text-center md:items-start md:text-left">
+<div class="flex size-16 items-center justify-center rounded-2px border-[3px] border-solid border-black bg-white shadow-brutal">
+<span class="font-display text-4xl font-semibold text-black">1</span>
+</div>
+<h3 class="mt-6 font-display text-2xl font-semibold text-black">Upload Resume</h3>
+<p class="mt-2 text-base leading-relaxed text-mid-gray">Provide your resume to personalize the interview experience.</p>
+<div class="absolute top-8 left-full ml-4 hidden lg:block">
+<span class="material-symbols-outlined text-3xl text-black">arrow_right_alt</span>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="relative flex flex-col items-center text-center md:items-start md:text-left">
+<div class="flex size-16 items-center justify-center rounded-2px border-[3px] border-solid border-black bg-white shadow-brutal">
+<span class="font-display text-4xl font-semibold text-black">2</span>
+</div>
+<h3 class="mt-6 font-display text-2xl font-semibold text-black">Start Interview</h3>
+<p class="mt-2 text-base leading-relaxed text-mid-gray">Begin the session and engage with our human-like AI interviewer.</p>
+<div class="absolute top-8 left-full ml-4 hidden lg:block">
+<span class="material-symbols-outlined text-3xl text-black">arrow_right_alt</span>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="relative flex flex-col items-center text-center md:items-start md:text-left">
+<div class="flex size-16 items-center justify-center rounded-2px border-[3px] border-solid border-black bg-white shadow-brutal">
+<span class="font-display text-4xl font-semibold text-black">3</span>
+</div>
+<h3 class="mt-6 font-display text-2xl font-semibold text-black">Answer Questions</h3>
+<p class="mt-2 text-base leading-relaxed text-mid-gray">Respond to a dynamic set of technical and behavioral questions.</p>
+<div class="absolute top-8 left-full ml-4 hidden lg:block">
+<span class="material-symbols-outlined text-3xl text-black">arrow_right_alt</span>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="relative flex flex-col items-center text-center md:items-start md:text-left">
+<div class="flex size-16 items-center justify-center rounded-2px border-[3px] border-solid border-black bg-white shadow-brutal">
+<span class="font-display text-4xl font-semibold text-black">4</span>
+</div>
+<h3 class="mt-6 font-display text-2xl font-semibold text-black">Get Feedback</h3>
+<p class="mt-2 text-base leading-relaxed text-mid-gray">Receive a detailed report on your performance and areas for growth.</p>
+</div>
+</div>
 </div>
 </section>
-
 </main>
-<footer class="border-t border-solid border-b-[#2a3826] px-10 py-8">
-<div class="mx-auto max-w-6xl">
-<div class="flex flex-col items-center justify-between gap-8 md:flex-row">
-<div class="flex items-center gap-3 text-white">
-<svg class="size-7 text-[var(--primary-color)]" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-<path clip-rule="evenodd" d="M24 4H6V17.3333V30.6667H24V44H42V30.6667V17.3333H24V4Z" fill="currentColor" fill-rule="evenodd"></path>
-</svg>
-<h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">Intervu.ai</h2>
-</div>
-<nav class="flex flex-wrap justify-center gap-x-8 gap-y-4 text-sm font-medium text-slate-300">
-<a class="transition-colors hover:text-white" href="#features">Features</a>
-<a class="transition-colors hover:text-white" href="#pricing">Pricing</a>
-<a class="transition-colors hover:text-white" href="#contact">Contact Us</a>
-<a class="transition-colors hover:text-white" href="#">Privacy</a>
-</nav>
-<div class="flex gap-4">
-<a class="text-slate-400 transition-colors hover:text-white" href="#">
-<svg fill="currentColor" height="24" viewBox="0 0 256 256" width="24" xmlns="http://www.w3.org/2000/svg">
-<path d="M247.39,68.94A8,8,0,0,0,240,64H209.57A48.66,48.66,0,0,0,168.1,40a46.91,46.91,0,0,0-33.75,13.7A47.9,47.9,0,0,0,120,88v6.09C79.74,83.47,46.81,50.72,46.46,50.37a8,8,0,0,0-13.65,4.92c-4.31,47.79,9.57,79.77,22,98.18a110.93,110.93,0,0,0,21.88,24.2c-15.23,17.53-39.21,26.74-39.47,26.84a8,8,0,0,0-3.85,11.93c.75,1.12,3.75,5.05,11.08,8.72C53.51,229.7,65.48,232,80,232c70.67,0,129.72-54.42,135.75-124.44l29.91-29.9A8,8,0,0,0,247.39,68.94Zm-45,29.41a8,8,0,0,0-2.32,5.14C196,166.58,143.28,216,80,216c-10.56,0-18-1.4-23.22-3.08,11.51-6.25,27.56-17,37.88-32.48A8,8,0,0,0,92,169.08c-.47-.27-43.91-26.34-44-96,16,13,45.25,33.17,78.67,38.79A8,8,0,0,0,136,104V88a32,32,0,0,1,9.6-22.92A30.94,30.94,0,0,1,167.9,56c12.66.16,24.49,7.88,29.44,19.21A8,8,0,0,0,204.67,80h16Z"></path>
-</svg>
-</a>
-<a class="text-slate-400 transition-colors hover:text-white" href="#">
-<svg fill="currentColor" height="24" viewBox="0 0 256 256" width="24" xmlns="http://www.w3.org/2000/svg">
-<path d="M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24Zm0,192H40V40H216V216ZM96,112v64a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm88,28v36a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140ZM100,84A12,12,0,1,1,88,72,12,12,0,0,1,100,84Z"></path>
-</svg>
-</a>
-</div>
-</div>
-<div class="mt-8 border-t border-solid border-b-[#2a3826] pt-8 text-center text-sm text-slate-400">
-<p>© 2024 Intervu.ai. All rights reserved.</p>
+<!-- Footer -->
+<footer class="w-full border-t-[3px] border-solid border-black bg-paper-white">
+<div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row lg:px-8">
+<p class="text-sm text-mid-gray">© 2024 Axione. All rights reserved.</p>
+<div class="flex items-center gap-6">
+<a class="text-sm text-mid-gray hover:text-black" href="#">Terms of Service</a>
+<a class="text-sm text-mid-gray hover:text-black" href="#">Privacy Policy</a>
 </div>
 </div>
 </footer>
@@ -273,9 +226,6 @@ Start Your Free Trial Today
 <script>
     let clerkLoaded = false;
 
-    // YouTube video configuration - Replace this with your YouTube video ID
-    const YOUTUBE_VIDEO_ID = 'dQw4w9WgXcQ'; // Replace with your actual YouTube video ID
-
     window.addEventListener('load', async function () {
         console.log('Window loaded, initializing Clerk...');
 
@@ -285,25 +235,15 @@ Start Your Free Trial Today
             clerkLoaded = true;
             console.log('Clerk loaded successfully');
 
-            // Hide loading screen
-            document.getElementById('loadingScreen').style.display = 'none';
-
-            // Check if user is authenticated
+            // NO AUTO-REDIRECT - User stays on landing page even if authenticated
             if (Clerk.user) {
-                console.log('User is authenticated, redirecting to home...');
-                // Add session token to requests
-                setupAuthenticatedRequests();
-                // Redirect to home page
-                window.location.href = '/home';
-                return;
+                console.log('User is authenticated, but staying on landing page until login button is clicked');
             } else {
-                console.log('User is not authenticated, staying on landing page');
+                console.log('User is not authenticated');
             }
 
         } catch (error) {
             console.error('Error loading Clerk:', error);
-            // Hide loading screen even on error
-            document.getElementById('loadingScreen').style.display = 'none';
         }
     });
 
@@ -335,37 +275,37 @@ Start Your Free Trial Today
         // Clear previous content
         signInDiv.innerHTML = '';
 
-        // Mount Clerk SignIn component directly without any wrapper
+        // Mount Clerk SignIn component with brutal design theme
         Clerk.mountSignIn(signInDiv, {
             redirectUrl: '/home',
             afterSignInUrl: '/home',
             afterSignUpUrl: '/home',
             appearance: {
                 variables: {
-                    colorPrimary: '#53d22d',
-                    colorBackground: '#ffffff',
+                    colorPrimary: '#1759FF',
+                    colorBackground: '#F8F7F4',
                     colorInputBackground: '#ffffff',
-                    colorInputText: '#1f2937',
-                    colorText: '#1f2937',
+                    colorInputText: '#4A4A4A',
+                    colorText: '#4A4A4A',
                     colorTextSecondary: '#6b7280',
                     colorSuccess: '#10b981',
                     colorDanger: '#ef4444',
                     colorWarning: '#f59e0b',
-                    borderRadius: '0.75rem'
+                    borderRadius: '2px'
                 },
                 elements: {
-                    card: 'shadow-2xl border border-gray-200 rounded-2xl bg-white',
-                    headerTitle: 'text-2xl font-bold text-gray-900',
-                    headerSubtitle: 'text-gray-600',
-                    socialButtonsBlockButton: 'border-2 border-gray-300 hover:border-green-500 text-gray-700 rounded-lg bg-white hover:bg-gray-50',
-                    formButtonPrimary: 'bg-[#53d22d] hover:bg-green-600 text-white rounded-lg',
-                    dividerLine: 'bg-gray-300',
-                    dividerText: 'text-gray-500',
-                    formFieldLabel: 'text-gray-700 font-medium',
-                    formFieldInput: 'border-2 border-gray-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-lg bg-white text-gray-900 placeholder-gray-400',
-                    footerActionLink: 'text-green-600 hover:text-green-700',
-                    identityPreviewEditButton: 'text-green-600 hover:text-green-700',
-                    formFieldAction: 'text-green-600 hover:text-green-700'
+                    card: 'shadow-2xl border-[3px] border-black bg-white',
+                    headerTitle: 'text-2xl font-bold text-black font-display',
+                    headerSubtitle: 'text-mid-gray',
+                    socialButtonsBlockButton: 'border-[3px] border-black hover:border-brutal-blue text-black bg-white hover:bg-gray-50',
+                    formButtonPrimary: 'bg-brutal-blue hover:bg-blue-700 text-white border-[3px] border-black shadow-brutal',
+                    dividerLine: 'bg-black',
+                    dividerText: 'text-mid-gray',
+                    formFieldLabel: 'text-black font-medium',
+                    formFieldInput: 'border-[3px] border-black focus:border-brutal-blue bg-white text-black placeholder-gray-400',
+                    footerActionLink: 'text-brutal-blue hover:text-blue-700',
+                    identityPreviewEditButton: 'text-brutal-blue hover:text-blue-700',
+                    formFieldAction: 'text-brutal-blue hover:text-blue-700'
                 }
             }
         });
@@ -384,8 +324,8 @@ Start Your Free Trial Today
         signInDiv.innerHTML = '';
     }
 
-    // Handle Try Now button clicks
-    function handleTryNow() {
+    // Handle Login button click - always show modal or redirect if authenticated
+    function handleLogin() {
         if (!clerkLoaded) {
             console.log('Clerk not loaded yet');
             return;
@@ -401,30 +341,38 @@ Start Your Free Trial Today
         }
     }
 
-    // YouTube video functionality
-    function loadYouTubeVideo() {
-        const videoContainer = document.getElementById('videoContainer');
-        const playOverlay = document.getElementById('playOverlay');
+    // Handle Start Interview button clicks
+    function handleStartInterview() {
+        if (!clerkLoaded) {
+            console.log('Clerk not loaded yet');
+            return;
+        }
 
-        // Create YouTube iframe
-        const iframe = document.createElement('iframe');
-        iframe.src = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&rel=0&modestbranding=1`;
-        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-        iframe.allowFullscreen = true;
+        if (Clerk.user) {
+            console.log('User authenticated, redirecting to home');
+            setupAuthenticatedRequests();
+            window.location.href = '/home';
+        } else {
+            console.log('User not authenticated, showing sign in modal');
+            openSignInModal();
+        }
+    }
 
-        // Hide play overlay and add iframe
-        playOverlay.classList.add('hidden');
-        videoContainer.appendChild(iframe);
+    // Handle Learn More button - scroll to how it works
+    function handleLearnMore() {
+        const target = document.querySelector('#how-it-works');
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
     }
 
     // Add event listeners to all buttons
-    document.getElementById('signInBtn').addEventListener('click', openSignInModal);
-    document.getElementById('tryNowBtn').addEventListener('click', handleTryNow);
-    document.getElementById('tryNowHeroBtn').addEventListener('click', handleTryNow);
-    document.getElementById('tryNowCtaBtn').addEventListener('click', handleTryNow);
-
-    // YouTube video play button
-    document.getElementById('playOverlay').addEventListener('click', loadYouTubeVideo);
+    document.getElementById('loginBtn').addEventListener('click', handleLogin);
+    document.getElementById('startInterviewBtn').addEventListener('click', handleStartInterview);
+    document.getElementById('learnMoreBtn').addEventListener('click', handleLearnMore);
 
     // Close modal when clicking outside
     document.getElementById('signInModalOverlay').addEventListener('click', function(e) {
@@ -466,16 +414,6 @@ Start Your Free Trial Today
                 });
             }
         });
-    });
-
-    // Add scroll effect to navigation
-    window.addEventListener('scroll', () => {
-        const nav = document.querySelector('header');
-        if (window.scrollY > 50) {
-            nav.classList.add('bg-[#111812]/95');
-        } else {
-            nav.classList.remove('bg-[#111812]/95');
-        }
     });
 </script>
 

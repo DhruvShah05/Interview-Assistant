@@ -1,10 +1,10 @@
 import os
+import base64
 from flask import Flask, render_template, request, redirect, session, url_for, jsonify
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 from supabase import create_client, Client
-from gemini_utils import generate_next_question, generate_voice_response, generate_interview_summary
-from cv_parser import parse_cv
+from gemini_utils import generate_next_question, generate_interview_summary, add_user_answer_to_session
 import json
 from datetime import datetime
 from functools import wraps
@@ -12,7 +12,6 @@ import jwt
 import uuid
 import tempfile
 import requests
-import assemblyai as aai
 
 load_dotenv()
 
@@ -24,18 +23,24 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB limit
 supabase_url = os.getenv("SUPABASE_URL")
 # Use service role key for server-side operations since we're using Clerk auth
 supabase_key = os.getenv("SUPABASE_SERVICE_KEY")
-supabase: Client = create_client(supabase_url, supabase_key)
+
+# Validate Supabase configuration
+if not supabase_url or not supabase_key:
+    print("WARNING: Supabase credentials not configured. Database features will be unavailable.")
+    supabase = None
+else:
+    try:
+        supabase: Client = create_client(supabase_url, supabase_key)
+        print(f"Supabase initialized successfully: {supabase_url}")
+    except Exception as e:
+        print(f"ERROR: Failed to initialize Supabase client: {e}")
+        supabase = None
 
 # Clerk configuration
 CLERK_PUBLISHABLE_KEY = os.getenv("CLERK_PUBLISHABLE_KEY",
                                   "pk_test_Z29yZ2VvdXMtaGFkZG9jay01NS5jbGVyay5hY2NvdW50cy5kZXYk")
 CLERK_SECRET_KEY = os.getenv("CLERK_SECRET_KEY")
 
-# Initialize AssemblyAI
-ASSEMBLYAI_API_KEY = os.getenv("ASSEMBLYAI_API_KEY")
-if not ASSEMBLYAI_API_KEY:
-    raise ValueError("ASSEMBLYAI_API_KEY environment variable is required")
-aai.settings.api_key = ASSEMBLYAI_API_KEY
 
 
 # Custom template filter for newlines to <br> tags
@@ -238,11 +243,20 @@ def home():
         # Get recent chat sessions for display (voice only)
         user_email = session["user"]["email"]
 
-        response = supabase.table('chat_sessions').select(
-            'id, title, created_at, updated_at, chat_history, interview_type'
-        ).eq('user_email', user_email).eq('interview_type', 'voice').order('updated_at', desc=True).limit(5).execute()
+        try:
+            if supabase:
+                response = supabase.table('chat_sessions').select(
+                    'id, title, created_at, updated_at, chat_history, interview_type'
+                ).eq('user_email', user_email).eq('interview_type', 'voice').order('updated_at', desc=True).limit(5).execute()
 
-        recent_sessions = response.data
+                recent_sessions = response.data
+            else:
+                print("Warning: Supabase not initialized")
+                recent_sessions = []
+        except Exception as db_error:
+            print(f"Warning: Could not fetch chat sessions from Supabase: {db_error}")
+            # Continue loading the page with empty sessions if database is unavailable
+            recent_sessions = []
 
         return render_template("home.html", user=session["user"], recent_sessions=recent_sessions)
 
@@ -258,17 +272,26 @@ def get_chat_sessions():
     try:
         user_email = session["user"]["email"]
 
-        response = supabase.table('chat_sessions').select(
-            'id, title, created_at, updated_at, interview_type, chat_history'
-        ).eq('user_email', user_email).eq('interview_type', 'voice').order('updated_at', desc=True).execute()
+        try:
+            if supabase:
+                response = supabase.table('chat_sessions').select(
+                    'id, title, created_at, updated_at, interview_type, chat_history'
+                ).eq('user_email', user_email).eq('interview_type', 'voice').order('updated_at', desc=True).execute()
 
-        sessions = response.data
+                sessions = response.data
+            else:
+                print("Warning: Supabase not initialized")
+                sessions = []
+        except Exception as db_error:
+            print(f"Warning: Could not fetch chat sessions from Supabase: {db_error}")
+            # Return empty sessions if database is unavailable
+            sessions = []
 
         return jsonify({"sessions": sessions})
 
     except Exception as e:
         print(f"Error getting chat sessions: {e}")
-        return jsonify({"error": "Failed to fetch sessions"}), 500
+        return jsonify({"error": "Failed to fetch sessions", "sessions": []}), 500
 
 
 @app.route("/")
@@ -300,18 +323,18 @@ def upload_resume_voice():
     file_bytes = file.read()
 
     try:
-        parsed_text = parse_cv(file_bytes, filename)
-        full_text = parsed_text + "\n" + specialties
+        # Store PDF file bytes directly - no parsing
+        print(f"DEBUG: Resume uploaded ({len(file_bytes)} bytes), ready for voice interview")
 
-        # DON'T generate first question here - let frontend do it when avatar is ready
-        print(f"DEBUG: Resume parsed, ready for voice interview")
+        # Encode PDF to base64 for storage
+        pdf_base64 = base64.b64encode(file_bytes).decode('utf-8')
 
         # Create a new voice chat session WITHOUT pre-generating the first question
         chat_session_data = {
             "user_id": session["user"]["id"],
             "user_email": session["user"]["email"],
             "title": f"Voice Interview - {datetime.now().strftime('%Y-%m-%d %H:%M')}",
-            "resume": parsed_text,
+            "resume_pdf": pdf_base64,  # Store base64 encoded PDF
             "resume_filename": filename,
             "specialties": specialties,
             "questions": [],  # Start with empty questions array
@@ -333,6 +356,8 @@ def upload_resume_voice():
 
     except Exception as e:
         print(f"ERROR in upload_resume_voice: {e}")
+        import traceback
+        traceback.print_exc()
         return redirect("/home?error=upload_failed")
 
 
@@ -349,13 +374,15 @@ def avatar():
     voice_questions = session.get("voice_questions", [])
     first_question = voice_questions[0] if voice_questions else "Tell me about yourself."
 
-    # Get the HeyGen API key from environment variables
+    # Get API keys from environment variables
     heygen_api_key = os.getenv("HEYGEN_API_KEY")
+    deepgram_api_key = os.getenv("DEEPGRAM_API_KEY")
 
     return render_template("avatar.html",
                            first_question=first_question,
                            session_id=voice_session_id,
-                           heygen_api_key=heygen_api_key)
+                           heygen_api_key=heygen_api_key,
+                           deepgram_api_key=deepgram_api_key)
 
 
 @app.route("/api/generate_first_question", methods=["POST"])
@@ -376,13 +403,15 @@ def generate_first_question_api():
             return {"error": "Voice session not found"}, 404
 
         chat_session = response.data[0]
-        cv_text = chat_session.get("resume", "")
-        specialties = chat_session.get("specialties", "")
-        full_cv_text = cv_text + "\n" + specialties
+        
+        # Get PDF data from database
+        pdf_base64 = chat_session.get("resume_pdf", "")
+        cv_file_data = base64.b64decode(pdf_base64) if pdf_base64 else None
+        
         chat_history = chat_session.get("chat_history", [])
 
-        # Generate first question using Gemini
-        first_question = generate_next_question(full_cv_text, chat_history)
+        # Generate first question using Gemini with PDF
+        first_question = generate_next_question(cv_file_data, chat_history, voice_session_id)
 
         print(f"DEBUG: Generated first question: {first_question}")
 
@@ -403,58 +432,11 @@ def generate_first_question_api():
 
     except Exception as e:
         print(f"ERROR in generate_first_question_api: {e}")
+        import traceback
+        traceback.print_exc()
         return {"error": "Failed to generate first question"}, 500
 
 
-@app.route("/api/transcribe_audio", methods=["POST"])
-@simple_auth_required
-def transcribe_audio():
-    """Transcribe audio using AssemblyAI - uses simple session check"""
-    try:
-        if 'audio' not in request.files:
-            return {"error": "No audio file provided"}, 400
-
-        audio_file = request.files['audio']
-
-        # Save audio to temporary file
-        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_audio:
-            audio_file.save(temp_audio.name)
-
-            try:
-                # Configure AssemblyAI for speech recognition
-                config = aai.TranscriptionConfig(
-                    speech_model=aai.SpeechModel.universal,
-                    language_code="en",
-                    punctuate=True,
-                    format_text=True
-                )
-
-                # Create transcriber and transcribe the audio file
-                transcriber = aai.Transcriber(config=config)
-                transcript = transcriber.transcribe(temp_audio.name)
-
-                # Check transcription status
-                if transcript.status == "error":
-                    raise RuntimeError(f"Transcription failed: {transcript.error}")
-
-                transcription = transcript.text.strip()
-
-                if not transcription:
-                    raise RuntimeError("No speech detected in audio")
-
-                print(f"DEBUG: Transcribed audio with AssemblyAI: {transcription}")
-                return {"transcription": transcription}
-
-            finally:
-                # Clean up temp file
-                try:
-                    os.unlink(temp_audio.name)
-                except OSError:
-                    pass  # File might have been deleted already
-
-    except Exception as e:
-        print(f"ERROR in transcribe_audio: {e}")
-        return {"error": f"Transcription failed: {str(e)}"}, 500
 
 
 @app.route("/api/voice_response", methods=["POST"])
@@ -481,26 +463,27 @@ def voice_response():
             return {"error": "Voice session not found"}, 404
 
         chat_session = response.data[0]
-        cv_text = chat_session.get("resume", "")
-        specialties = chat_session.get("specialties", "")
-        full_cv_text = cv_text + "\n" + specialties
+        
+        # Get PDF data from database
+        pdf_base64 = chat_session.get("resume_pdf", "")
+        cv_file_data = base64.b64decode(pdf_base64) if pdf_base64 else None
+        
         chat_history = chat_session.get("chat_history", [])
         questions = chat_session.get("questions", [])
         current_question = questions[-1] if questions else "Tell me about yourself."
 
-        # Generate response using Gemini (specialized for voice)
-        gemini_response = generate_voice_response(current_question, user_response, chat_history, full_cv_text)
-
-        # Add to chat history (WITHOUT real-time feedback - just store the conversation)
+        # Add to chat history (store the conversation without generating an acknowledgment)
         chat_history.append({
             "question": current_question,
             "answer": user_response,
-            "response": gemini_response,
             "timestamp": datetime.now().isoformat()
         })
 
-        # Generate next question
-        next_question = generate_next_question(full_cv_text, chat_history)
+        # Add user's answer to Gemini session for context
+        add_user_answer_to_session(user_response, voice_session_id)
+
+        # Generate next question with PDF - Gemini now has full conversation context
+        next_question = generate_next_question(cv_file_data, chat_history, voice_session_id)
         questions.append(next_question)
 
         # Update database
@@ -515,12 +498,13 @@ def voice_response():
         session["voice_questions"] = questions
 
         return {
-            "gemini_response": gemini_response,
             "next_question": next_question
         }
 
     except Exception as e:
         print(f"ERROR in voice_response: {e}")
+        import traceback
+        traceback.print_exc()
         return {"error": "Failed to generate response"}, 500
 
 
@@ -576,7 +560,11 @@ def interview_summary(session_id):
             return redirect("/home?error=session_not_found")
 
         chat_session = response.data[0]
-        cv_text = chat_session.get("resume", "") + "\n" + chat_session.get("specialties", "")
+        
+        # Get PDF data from database
+        pdf_base64 = chat_session.get("resume_pdf", "")
+        cv_file_data = base64.b64decode(pdf_base64) if pdf_base64 else None
+        
         chat_history = chat_session.get("chat_history", [])
 
         if not chat_history:
@@ -590,9 +578,9 @@ def interview_summary(session_id):
             summary = existing_summary
             print("DEBUG: Using existing summary from database")
         else:
-            # Generate new summary and save it
+            # Generate new summary and save it with PDF
             print("DEBUG: Generating new summary")
-            summary = generate_interview_summary(cv_text, chat_history)
+            summary = generate_interview_summary(cv_file_data, chat_history, session_id)
 
             # Save the summary to database
             supabase.table('chat_sessions').update({
